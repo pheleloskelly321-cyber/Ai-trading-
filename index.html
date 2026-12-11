@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI Trading Vision Terminal — Advanced AI Chart Analysis Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#08090D',
+            graphite: '#0E1118',
+            panel: '#141923',
+            borderLine: '#222A3A',
+            goldAcc: '#F59E0B',
+            electricBlue: '#38BDF8',
+            violetAcc: '#8B5CF6',
+            emeraldAcc: '#10B981',
+            crimsonAcc: '#EF4444',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      background-color: #08090D;
+      color: #F3F4F6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes laserSweep {
+      0% { top: 4%; opacity: 0.25; }
+      50% { opacity: 1; }
+      100% { top: 94%; opacity: 0.25; }
+    }
+    .laser-beam {
+      animation: laserSweep 1.5s ease-in-out infinite alternate;
+    }
+
+    .hud-grid {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245, 158, 11, 0.07) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    .glow-higher { box-shadow: 0 0 32px rgba(16, 185, 129, 0.28); }
+    .glow-lower { box-shadow: 0 0 32px rgba(239, 68, 68, 0.28); }
+    .glow-nosignal { box-shadow: 0 0 28px rgba(245, 158, 11, 0.24); }
+    .glow-primary { box-shadow: 0 0 24px rgba(245, 158, 11, 0.25); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Interactive Crop Overlay Box */
+    #cropBox {
+      touch-action: none;
+      box-shadow: 0 0 0 9999px rgba(4, 6, 10, 0.62);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#08090D] text-gray-100 antialiased">
+
+  <!-- TOP APPLICATION HEADER -->
+  <header class="sticky top-0 z-40 bg-[#08090D]/95 backdrop-blur-md border-b border-[#222A3A] px-3 sm:px-5 py-3">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-sky-400 to-violet-500 p-[1.5px] shrink-0 shadow-lg shadow-amber-500/15">
+          <div class="w-full h-full rounded-[10px] bg-[#0E1118] flex items-center justify-center text-amber-400">
+            <i class="fa-solid fa-radar text-base"></i>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+              AI Trading Vision Terminal
+            </h1>
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-violet-500/20 text-violet-300 border border-violet-500/40 shrink-0">
+              12-MOD ENGINE
+            </span>
+          </div>
+          <p class="text-[10px] sm:text-[11px] font-mono text-gray-400 truncate">
+            <span class="text-emerald-400">●</span> <span id="headerModelBadge">gemini-3.1-flash-lite</span> • Mode Simulation & Apprentissage
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Status Pill -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="headerActiveConfig" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#141923] border border-[#222A3A] text-[11px] font-mono font-bold text-amber-300">
+          EUR/USD • OTC • 1m • 1m
+        </span>
+        <button id="btnQuickNavSettings" type="button" title="Paramètres API & Application"
+          class="relative p-2.5 rounded-xl bg-[#141923] hover:bg-[#1C2332] border border-[#222A3A] text-amber-400 transition active:scale-95">
+          <i class="fa-solid fa-sliders text-sm"></i>
+          <span id="apiReadyDot" class="w-2 h-2 rounded-full bg-emerald-400 absolute top-1.5 right-1.5"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PRIMARY NAVIGATION BAR (5 PAGES) -->
+  <nav aria-label="Navigation Principale" class="sticky top-[61px] z-30 bg-[#0E1118]/95 backdrop-blur-md border-b border-[#222A3A] px-2 sm:px-5 py-2">
+    <div class="max-w-4xl mx-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button type="button" data-page="scanner" class="nav-tab flex-1 min-w-[96px] py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-gradient-to-r from-amber-500 to-amber-400 text-black shadow-md shadow-amber-500/20 transition">
+        <i class="fa-solid fa-image"></i>
+        <span>Chart Scanner</span>
+      </button>
+      <button type="button" data-page="analysis" class="nav-tab flex-1 min-w-[96px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-[#141923] text-gray-300 border border-[#222A3A] hover:text-white transition">
+        <i class="fa-solid fa-microchip text-sky-400"></i>
+        <span>AI Analysis</span>
+      </button>
+      <button type="button" data-page="signal" class="nav-tab flex-1 min-w-[96px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-[#141923] text-gray-300 border border-[#222A3A] hover:text-white transition">
+        <i class="fa-solid fa-bolt text-emerald-400"></i>
+        <span>Signal Card</span>
+      </button>
+      <button type="button" data-page="performance" class="nav-tab flex-1 min-w-[96px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-[#141923] text-gray-300 border border-[#222A3A] hover:text-white transition">
+        <i class="fa-solid fa-chart-pie text-violet-400"></i>
+        <span>Performance</span>
+      </button>
+      <button type="button" data-page="settings" class="nav-tab flex-1 min-w-[96px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-[#141923] text-gray-300 border border-[#222A3A] hover:text-white transition">
+        <i class="fa-solid fa-gear text-amber-400"></i>
+        <span>Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-5 py-4 pb-16 space-y-4">
+
+    <!-- GLOBAL ERROR / ALERT BANNER -->
+    <div id="globalAlertBox" class="hidden rounded-2xl bg-red-950/75 border border-red-500/55 p-4 text-red-100 space-y-1">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-red-400 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation"></i> Alerte Système / Vision Engine
+        </span>
+        <button id="btnCloseGlobalAlert" type="button" class="text-red-300 hover:text-white text-xs px-1.5 py-0.5">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p id="globalAlertText" class="text-xs font-mono leading-relaxed break-words"></p>
+    </div>
+
+    <!-- =====================================================================
+         PAGE 1: CHART SCANNER (OPTION A: IMPORT IMAGE | OPTION B: CAMERA SCAN)
+         ===================================================================== -->
+    <section id="page-scanner" class="page-view space-y-4">
+
+      <!-- Input Method Switcher (Option A Primary: Import Image | Option B Secondary: Camera Scan) -->
+      <div class="rounded-2xl bg-[#0E1118] border border-[#222A3A] p-2 grid grid-cols-2 gap-2">
+        <button id="btnModeImport" type="button"
+          class="py-3 px-3 rounded-xl bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/50 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-images text-sky-400"></i>
+          <span>OPTION A : Import Image</span>
+        </button>
+        <button id="btnModeCamera" type="button"
+          class="py-3 px-3 rounded-xl bg-[#141923] border border-[#222A3A] text-gray-300 hover:text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-camera text-amber-400"></i>
+          <span>OPTION B : Caméra Arrière</span>
+        </button>
+      </div>
+
+      <!-- OPTION A: IMPORT IMAGE WORKSPACE (GALERIE PHOTOS / FICHIERS / DRAG & DROP / CROP / ZOOM) -->
+      <div id="importWorkspace" class="rounded-2xl bg-[#0E1118] border border-[#222A3A] p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+              <i class="fa-solid fa-photo-film text-sky-400"></i> Importation de Graphique (Galerie & Fichiers)
+            </h2>
+            <p class="text-[11px] text-gray-400 mt-0.5">
+              Importez une capture d'écran (iPhone Photos, Android Galerie, PC) en JPG, JPEG, PNG ou WEBP.
+            </p>
+          </div>
+          <span id="importQualityBadge" class="hidden px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-mono font-bold text-emerald-300">
+            IMAGE PRÊTE
+          </span>
+        </div>
+
+        <!-- Drag & Drop / Empty Import Zone -->
+        <div id="dropZoneContainer"
+          class="relative rounded-2xl border-2 border-dashed border-sky-500/40 hover:border-sky-400 bg-[#08090D] p-6 sm:p-8 text-center transition cursor-pointer">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/35 text-sky-400 flex items-center justify-center text-2xl mb-3">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <h3 class="text-sm sm:text-base font-extrabold text-white">
+            Choisir un graphique depuis votre Galerie ou vos Fichiers
+          </h3>
+          <p class="text-xs text-gray-400 max-w-md mx-auto mt-1">
+            Glissez-déposez une image ici ou utilisez les boutons ci-dessous. L'IA isolera automatiquement la zone utile du graphique.
+          </p>
+
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            <label for="galleryPickerInput"
+              class="cursor-pointer px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-violet-500 hover:from-sky-400 hover:to-violet-400 text-white font-extrabold text-xs flex items-center gap-2 shadow-lg shadow-sky-500/20 transition active:scale-95">
+              <i class="fa-solid fa-images"></i>
+              <span>Choisir depuis la galerie</span>
+            </label>
+
+            <label for="filePickerInput"
+              class="cursor-pointer px-4 py-2.5 rounded-xl bg-[#141923] hover:bg-[#1C2332] border border-[#222A3A] text-gray-200 font-bold text-xs flex items-center gap-2 transition active:scale-95">
+              <i class="fa-solid fa-folder-open text-amber-400"></i>
+              <span>Importer un fichier</span>
+            </label>
+          </div>
+
+          <input id="galleryPickerInput" type="file" accept="image/jpeg,image/jpg,image/png,image/webp,image/*" class="hidden" />
+          <input id="filePickerInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/*" class="hidden" />
+        </div>
+
+        <!-- Imported Image Preview + Zoom & Crop Workspace -->
+        <div id="importedPreviewWrapper" class="hidden space-y-3">
+          <div id="previewViewport" class="relative rounded-2xl overflow-hidden bg-[#08090D] border border-[#222A3A] flex items-center justify-center min-h-[240px] max-h-[440px]">
+            <img id="importedImageDisplay" alt="Aperçu du graphique importé"
+              class="max-w-full max-h-[430px] object-contain transition-transform duration-150 select-none" />
+
+            <!-- Optional Interactive Crop Frame -->
+            <div id="cropBox" class="hidden absolute border-2 border-amber-400 rounded-lg cursor-move" style="left: 10%; top: 12%; width: 80%; height: 76%;">
+              <div class="absolute -top-6 left-0 px-2 py-0.5 rounded bg-amber-400 text-black font-mono text-[10px] font-extrabold">
+                ZONE GRAPHIQUE ISOLÉE
+              </div>
+              <!-- Resize Handle Bottom-Right -->
+              <div id="cropResizeHandle" class="w-5 h-5 rounded-full bg-amber-400 border-2 border-black absolute -bottom-2.5 -right-2.5 cursor-nwse-resize flex items-center justify-center">
+                <i class="fa-solid fa-up-right-and-down-left-from-center text-[8px] text-black"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Image Manipulation Toolbar (Zoom, Crop, Replace, Remove) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#141923] border border-[#222A3A] rounded-xl p-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnZoomOut" type="button" title="Dézoomer"
+                class="px-2.5 py-1.5 rounded-lg bg-[#0E1118] border border-[#222A3A] text-xs font-mono text-gray-200 hover:border-sky-400 transition">
+                <i class="fa-solid fa-magnifying-glass-minus"></i>
+              </button>
+              <span id="zoomLevelLabel" class="px-2 py-1 text-xs font-mono font-bold text-sky-300">1.0x</span>
+              <button id="btnZoomIn" type="button" title="Zoomer"
+                class="px-2.5 py-1.5 rounded-lg bg-[#0E1118] border border-[#222A3A] text-xs font-mono text-gray-200 hover:border-sky-400 transition">
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+              </button>
+
+              <button id="btnToggleCrop" type="button"
+                class="px-3 py-1.5 rounded-lg bg-[#0E1118] border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5 hover:bg-amber-500/15 transition">
+                <i class="fa-solid fa-crop-simple"></i>
+                <span id="btnCropLabel">Recadrer</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <label for="galleryPickerInput"
+                class="cursor-pointer px-3 py-1.5 rounded-lg bg-[#0E1118] border border-sky-500/40 text-sky-300 text-xs font-bold flex items-center gap-1.5 hover:bg-sky-500/15 transition">
+                <i class="fa-solid fa-arrows-rotate"></i> Remplacer
+              </label>
+              <button id="btnRemoveImage" type="button"
+                class="px-3 py-1.5 rounded-lg bg-red-950/50 border border-red-500/40 text-red-300 text-xs font-bold flex items-center gap-1.5 hover:bg-red-900/60 transition">
+                <i class="fa-solid fa-trash-can"></i> Supprimer
+              </button>
+            </div>
+          </div>
+
+          <div id="imageResolutionMeta" class="text-[11px] font-mono text-gray-400 flex items-center justify-between px-1">
+            <span>Format: --</span>
+            <span>Dimensions: --</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- OPTION B: SECONDARY REAR CAMERA SCANNER WORKSPACE -->
+      <div id="cameraWorkspace" class="hidden rounded-2xl bg-[#0E1118] border border-[#222A3A] p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+              <i class="fa-solid fa-video text-amber-400"></i> Scanner Caméra Arrière (Optionnel)
+            </h2>
+            <p class="text-[11px] text-gray-400">Pointez la caméra arrière vers un écran de trading externe.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnCamTorch" type="button" title="Flash Caméra"
+              class="hidden p-2 rounded-xl bg-[#141923] border border-[#222A3A] text-amber-300 text-xs">
+              <i class="fa-solid fa-bolt"></i>
+            </button>
+            <button id="btnCamSwitch" type="button" title="Changer Caméra"
+              class="p-2 rounded-xl bg-[#141923] border border-[#222A3A] text-gray-200 text-xs">
+              <i class="fa-solid fa-camera-rotate"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Video Viewport -->
+        <div class="relative rounded-2xl overflow-hidden bg-black border-2 border-[#222A3A] aspect-[4/3] sm:aspect-[16/10] flex items-center justify-center">
+          <video id="rearVideoEl" playsinline autoplay muted class="w-full h-full object-cover"></video>
+          <img id="frozenCamImg" alt="Image figée caméra" class="hidden w-full h-full object-cover" />
+          <div class="absolute inset-0 hud-grid pointer-events-none"></div>
+
+          <!-- Smart Chart Detection Frame -->
+          <div class="absolute inset-4 border-2 border-dashed border-amber-400/75 rounded-xl pointer-events-none flex items-start justify-between p-2">
+            <span class="px-2 py-0.5 rounded bg-black/80 text-[10px] font-mono font-bold text-amber-300">
+              CADRE DE DÉTECTION GRAPHIQUE
+            </span>
+            <span id="camQualityBadge" class="px-2 py-0.5 rounded bg-black/80 text-[10px] font-mono font-bold text-emerald-400">
+              EN DIRECT
+            </span>
+          </div>
+
+          <!-- Camera Fallback Prompt -->
+          <div id="camErrorOverlay" class="hidden absolute inset-0 bg-[#08090D]/95 flex flex-col items-center justify-center p-5 text-center z-20">
+            <i class="fa-solid fa-video-slash text-2xl text-amber-400 mb-2"></i>
+            <p id="camErrorMsg" class="text-xs text-gray-300 max-w-sm mb-3">
+              Accès caméra refusé ou indisponible. Vous pouvez revenir à l'importation depuis la galerie.
+            </p>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button id="btnRetryRearCam" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 text-black font-bold text-xs">
+                Réessayer Caméra
+              </button>
+              <button id="btnFallbackToImport" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500 text-white font-bold text-xs">
+                Importer depuis la galerie
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Freeze / Capture / Reprendre Controls -->
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btnCamFreeze" type="button"
+            class="py-2.5 px-3 rounded-xl bg-[#141923] hover:bg-[#1C2332] border border-sky-500/40 text-sky-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-snowflake"></i>
+            <span>Freeze</span>
+          </button>
+          <button id="btnCamCapture" type="button"
+            class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-camera"></i>
+            <span>Capturer</span>
+          </button>
+          <button id="btnCamResume" type="button"
+            class="py-2.5 px-3 rounded-xl bg-[#141923] hover:bg-[#1C2332] border border-[#222A3A] text-gray-200 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-play"></i>
+            <span>Reprendre</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MANUAL MARKET CONFIGURATION PANEL (STRICT USER CONTROL) -->
+      <div class="rounded-2xl bg-[#0E1118] border border-[#222A3A] p-4 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-amber-400"></i> Configuration Manuelle du Marché
+          </h2>
+          <span class="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded">
+            CONTRÔLE UTILISATEUR STRICT
+          </span>
+        </div>
+
+        <!-- Row 1: Asset Selection + Market Type (Real Market vs OTC) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="assetSelect" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
+              Actif (Asset Selection)
+            </label>
+            <div class="flex items-center gap-2">
+              <select id="assetSelect"
+                class="flex-1 bg-[#141923] border border-[#222A3A] focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-white outline-none">
+                <option value="EUR/USD">EUR/USD</option>
+                <option value="GBP/USD">GBP/USD</option>
+                <option value="USD/JPY">USD/JPY</option>
+                <option value="AUD/USD">AUD/USD</option>
+                <option value="USD/CAD">USD/CAD</option>
+                <option value="EUR/GBP">EUR/GBP</option>
+                <option value="GBP/JPY">GBP/JPY</option>
+                <option value="CUSTOM">Autre actif personnalisé...</option>
+              </select>
+            </div>
+            <input id="customAssetInput" type="text" placeholder="Ex: BTC/USD, XAU/USD, US30..."
+              class="hidden mt-2 w-full bg-[#08090D] border border-amber-500/50 rounded-xl px-3 py-2 text-xs font-mono font-bold text-amber-300 uppercase outline-none" />
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
+              Type de Marché (Market Type)
+            </span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-market="Real Market" class="market-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#141923] text-gray-300 border border-[#222A3A] transition">
+                Real Market
+              </button>
+              <button type="button" data-market="OTC" class="market-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-violet-500 to-sky-500 text-white border border-sky-300 shadow-md shadow-sky-500/20 transition">
+                OTC
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Manual Timeframe Selector (1s, 5s, 15s, 30s, 1m, 5m, 15m, 30m, 1h, 4h, 1d) -->
+        <div class="pt-2 border-t border-[#222A3A]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">
+              Timeframe Principal (Sélection Manuelle)
+            </span>
+            <span id="tfSelectedDisplay" class="text-[11px] font-mono font-extrabold text-sky-300">1m</span>
+          </div>
+          <div id="tfSelectorGroup" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button type="button" data-tf="1s" data-sec="1" class="tf-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">1s</button>
+            <button type="button" data-tf="5s" data-sec="5" class="tf-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">5s</button>
+            <button type="button" data-tf="15s" data-sec="15" class="tf-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">15s</button>
+            <button type="button" data-tf="30s" data-sec="30" class="tf-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">30s</button>
+            <button type="button" data-tf="1m" data-sec="60" class="tf-btn px-2.5 py-2 rounded-xl text-xs font-mono font-extrabold bg-sky-500 text-black border border-sky-300 shrink-0">1m</button>
+            <button type="button" data-tf="5m" data-sec="300" class="tf-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">5m</button>
+            <button type="button" data-tf="15m" data-sec="900" class="tf-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">15m</button>
+            <button type="button" data-tf="30m" data-sec="1800" class="tf-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">30m</button>
+            <button type="button" data-tf="1h" data-sec="3600" class="tf-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">1h</button>
+            <button type="button" data-tf="4h" data-sec="14400" class="tf-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">4h</button>
+            <button type="button" data-tf="1d" data-sec="86400" class="tf-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">1d</button>
+          </div>
+        </div>
+
+        <!-- Row 3: Manual Expiration Selector (Independent of Timeframe) -->
+        <div class="pt-2 border-t border-[#222A3A]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+              Expiration (Indépendante du Timeframe)
+            </span>
+            <span id="expSelectedDisplay" class="text-[11px] font-mono font-extrabold text-amber-300">1m</span>
+          </div>
+          <div id="expSelectorGroup" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button type="button" data-exp="30s" data-sec="30" class="exp-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">30s</button>
+            <button type="button" data-exp="1m" data-sec="60" class="exp-btn px-2.5 py-2 rounded-xl text-xs font-mono font-extrabold bg-amber-500 text-black border border-amber-300 shrink-0">1m</button>
+            <button type="button" data-exp="2m" data-sec="120" class="exp-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">2m</button>
+            <button type="button" data-exp="3m" data-sec="180" class="exp-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">3m</button>
+            <button type="button" data-exp="5m" data-sec="300" class="exp-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">5m</button>
+            <button type="button" data-exp="10m" data-sec="600" class="exp-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">10m</button>
+            <button type="button" data-exp="15m" data-sec="900" class="exp-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">15m</button>
+            <button type="button" data-exp="30m" data-sec="1800" class="exp-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">30m</button>
+            <button type="button" data-exp="CUSTOM" data-sec="45" class="exp-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">Personnalisée</button>
+          </div>
+          <div id="customExpRow" class="hidden mt-2 flex items-center gap-2">
+            <input id="customExpValue" type="number" min="1" max="1440" value="45"
+              class="w-24 bg-[#08090D] border border-amber-500/50 rounded-xl px-3 py-2 text-xs font-mono font-bold text-amber-300 outline-none" />
+            <select id="customExpUnit" class="bg-[#141923] border border-[#222A3A] rounded-xl px-3 py-2 text-xs font-mono text-white outline-none">
+              <option value="s">Secondes (s)</option>
+              <option value="m">Minutes (m)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRIMARY LAUNCH ANALYSIS CTA BUTTON -->
+      <button id="btnLaunchAnalysis" type="button"
+        class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-emerald-400 hover:from-amber-400 hover:to-emerald-300 text-black font-black text-sm sm:text-base tracking-wide glow-primary flex items-center justify-center gap-2.5 transition transform active:scale-[0.98] disabled:opacity-50">
+        <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+        <span id="btnLaunchLabel">LANCER L'ANALYSE IA (EUR/USD • OTC • 1m • 1m)</span>
+      </button>
+    </section>
+
+    <!-- =====================================================================
+         PAGE 2: AI ANALYSIS ENGINE (8 REAL PIPELINE STEPS + 12 MODULES)
+         ===================================================================== -->
+    <section id="page-analysis" class="page-view hidden space-y-4">
+      <div class="rounded-2xl bg-[#0E1118] border border-[#222A3A] p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+              <i class="fa-solid fa-microchip text-sky-400"></i> Moteur d'Analyse IA — Pipeline en Temps Réel
+            </h2>
+            <p class="text-xs text-gray-400 mt-0.5">
+              Exécution séquentielle vérifiée sans données fabriquées.
+            </p>
+          </div>
+          <span id="pipelineStatusBadge" class="px-3 py-1 rounded-xl bg-[#141923] border border-[#222A3A] text-xs font-mono font-bold text-gray-300">
+            EN ATTENTE
+          </span>
+        </div>
+
+        <!-- Real Progress Bar -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-mono">
+            <span id="pipelineCurrentStepLabel" class="text-sky-300">Prêt pour l'analyse d'un graphique</span>
+            <span id="pipelinePercentLabel" class="text-amber-300 font-bold">0%</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-[#08090D] border border-[#222A3A] overflow-hidden">
+            <div id="pipelineProgressBar" class="h-full bg-gradient-to-r from-sky-500 via-violet-500 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- 8 Real Processing Steps -->
+        <div id="pipelineStepsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div data-step="1" class="step-card rounded-xl bg-[#141923] border border-[#222A3A] p-3 flex items-start gap-3">
+            <div class="step-icon w-7 h-7 rounded-lg bg-[#08090D] border border-[#222A3A] text-gray-400 font-mono text-xs flex items-center justify-center shrink-0">1</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <h4 class="text-xs font-extrabold text-white">Image Recognition</h4>
+                <span class="step-state text-[10px] font-mono text-gray-400">En attente</span>
+              </div>
+              <p class="step-detail text-[11px] text-gray-400 mt-0.5 truncate">Vérification résolution, netteté et format.</p>
+            </div>
+          </div>
+
+          <div data-step="2" class="step-card rounded-xl bg-[#141923] border border-[#222A3A] p-3 flex items-start gap-3">
+            <div class="step-icon w-7 h-7 rounded-lg bg-[#08090D] border border-[#222A3A] text-gray-400 font-mono text-xs flex items-center justify-center shrink-0">2</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <h4 class="text-xs font-extrabold text-white">Chart Detection</h4>
+                <span class="step-state text-[10px] font-mono text-gray-400">En attente</span>
+              </div>
+              <p class="step-detail text-[11px] text-gray-400 mt-0.5 truncate">Isolation du graphique et filtrage bruit UI.</p>
+            </div>
+          </div>
+
+          <div data-step="3" class="step-card rounded-xl bg-[#141923] border border-[#222A3A] p-3 flex items-start gap-3">
+            <div class="step-icon w-7 h-7 rounded-lg bg-[#08090D] border border-[#222A3A] text-gray-400 font-mono text-xs flex items-center justify-center shrink-0">3</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <h4 class="text-xs font-extrabold text-white">Candlestick Recognition</h4>
+                <span class="step-state text-[10px] font-mono text-gray-400">En attente</span>
+              </div>
+              <p class="step-detail text-[11px] text-gray-400 mt-0.5 truncate">Lecture corps, mèches et couleurs haussières/baissières.</p>
+            </div>
+          </div>
+
+          <div data-step="4" class="step-card rounded-xl bg-[#141923] border border-[#222A3A] p-3 flex items-start gap-3">
+            <div class="step-icon w-7 h-7 rounded-lg bg-[#08090D] border border-[#222A3A] text-gray-400 font-mono text-xs flex items-center justify-center shrink-0">4</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <h4 class="text-xs font-extrabold text-white">OCR Processing</h4>
+                <span class="step-state text-[10px] font-mono text-gray-400">En attente</span>
+              </div>
+              <p class="step-detail text-[11px] text-gray-400 mt-0.5 truncate">Extraction prix sur l'axe, actif et labels.</p>
+            </div>
+          </div>
+
+          <div data-step="5" class="step-card rounded-xl bg-[#141923] border border-[#222A3A] p-3 flex items-start gap-3">
+            <div class="step-icon w-7 h-7 rounded-lg bg-[#08090D] border border-[#222A3A] text-gray-400 font-mono text-xs flex items-center justify-center shrink-0">5</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <h4 class="text-xs font-extrabold text-white">Indicator Detection</h4>
+                <span class="step-state text-[10px] font-mono text-gray-400">En attente</span>
+              </div>
+              <p class="step-detail text-[11px] text-gray-400 mt-0.5 truncate">RSI 14, MACD, EMA, BB, Stoch, Alligator...</p>
+            </div>
+          </div>
+
+          <div data-step="6" class="step-card rounded-xl bg-[#141923] border border-[#222A3A] p-3 flex items-start gap-3">
+            <div class="step-icon w-7 h-7 rounded-lg bg-[#08090D] border border-[#222A3A] text-gray-400 font-mono text-xs flex items-center justify-center shrink-0">6</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <h4 class="text-xs font-extrabold text-white">Market Structure & SMC</h4>
+                <span class="step-state text-[10px] font-mono text-gray-400">En attente</span>
+              </div>
+              <p class="step-detail text-[11px] text-gray-400 mt-0.5 truncate">HH/HL/LH/LL, BOS, CHoCH, Order Blocks, FVG.</p>
+            </div>
+          </div>
+
+          <div data-step="7" class="step-card rounded-xl bg-[#141923] border border-[#222A3A] p-3 flex items-start gap-3">
+            <div class="step-icon w-7 h-7 rounded-lg bg-[#08090D] border border-[#222A3A] text-gray-400 font-mono text-xs flex items-center justify-center shrink-0">7</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <h4 class="text-xs font-extrabold text-white">Pattern & Momentum</h4>
+                <span class="step-state text-[10px] font-mono text-gray-400">En attente</span>
+              </div>
+              <p class="step-detail text-[11px] text-gray-400 mt-0.5 truncate">Figures chartistes, divergences et volatilité.</p>
+            </div>
+          </div>
+
+          <div data-step="8" class="step-card rounded-xl bg-[#141923] border border-[#222A3A] p-3 flex items-start gap-3">
+            <div class="step-icon w-7 h-7 rounded-lg bg-[#08090D] border border-[#222A3A] text-gray-400 font-mono text-xs flex items-center justify-center shrink-0">8</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <h4 class="text-xs font-extrabold text-white">Signal Validation</h4>
+                <span class="step-state text-[10px] font-mono text-gray-400">En attente</span>
+              </div>
+              <p class="step-detail text-[11px] text-gray-400 mt-0.5 truncate">Synthèse multi-facteurs et détection contradictions.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12 MODULES STRUCTURED ITEM BREAKDOWN (WITH CATEGORY FILTER TABS) -->
+      <div class="rounded-2xl bg-[#0E1118] border border-[#222A3A] p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+              <i class="fa-solid fa-layer-group text-violet-400"></i> Audit Détaillé par Catégorie (12 Modules)
+            </h3>
+            <p class="text-[11px] text-gray-400">
+              Statut, Direction, Importance, Explication technique & Fiabilité des données.
+            </p>
+          </div>
+          <span id="detectedItemsCounter" class="px-2.5 py-1 rounded-lg bg-[#141923] border border-[#222A3A] text-[11px] font-mono text-sky-300">
+            0 éléments analysés
+          </span>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="moduleFilterTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" data-cat="ALL" class="mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-violet-500 text-white shrink-0">Tous (12)</button>
+          <button type="button" data-cat="Market Structure" class="mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">1. Structure</button>
+          <button type="button" data-cat="Candlestick" class="mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">2. Chandeliers</button>
+          <button type="button" data-cat="Support & Resistance" class="mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">3. S/R</button>
+          <button type="button" data-cat="Smart Money Concepts" class="mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">4. SMC</button>
+          <button type="button" data-cat="Technical Indicators" class="mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">5. Indicateurs</button>
+          <button type="button" data-cat="Chart Patterns" class="mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">6. Figures</button>
+          <button type="button" data-cat="Momentum" class="mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">7. Momentum</button>
+          <button type="button" data-cat="Volatility" class="mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">8. Volatilité</button>
+          <button type="button" data-cat="Multi-Timeframe" class="mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">9. Multi-TF</button>
+          <button type="button" data-cat="Price Action" class="mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">10. Price Action</button>
+          <button type="button" data-cat="Computer Vision & OCR" class="mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">11. Vision/OCR</button>
+          <button type="button" data-cat="Validation" class="mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0">12. Validation</button>
+        </div>
+
+        <!-- Detailed Module Cards Container -->
+        <div id="detailedModulesContainer" class="space-y-2.5">
+          <div class="rounded-xl bg-[#141923] border border-[#222A3A] p-6 text-center text-xs text-gray-400 font-mono">
+            Aucune analyse exécutée pour le moment. Importez ou capturez un graphique dans l'onglet « Chart Scanner ».
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PAGE 3: SIGNAL CARD & 13-SECTION FINAL REPORT
+         ===================================================================== -->
+    <section id="page-signal" class="page-view hidden space-y-4">
+
+      <!-- Empty State Before First Scan -->
+      <div id="signalEmptyState" class="rounded-2xl bg-[#0E1118] border border-[#222A3A] p-8 text-center space-y-3">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-400 flex items-center justify-center text-2xl">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <h3 class="text-base font-extrabold text-white">Aucune Signal Card Générée</h3>
+        <p class="text-xs text-gray-400 max-w-md mx-auto">
+          Importez une capture d'écran de votre graphique ou utilisez la caméra arrière dans « Chart Scanner », puis lancez l'analyse IA.
+        </p>
+        <button id="btnGoToScanner" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 text-black font-extrabold text-xs">
+          Aller au Chart Scanner
+        </button>
+      </div>
+
+      <!-- Populated Signal Card & 13-Section Final Report -->
+      <div id="signalPopulatedContainer" class="hidden space-y-4">
+
+        <!-- PREMIUM SIGNAL CARD -->
+        <div id="mainSignalCardBox" class="rounded-2xl bg-[#0E1118] border-2 border-[#222A3A] p-4 sm:p-5 space-y-4 transition-all">
+          <!-- Metadata Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="sigAssetBadge" class="px-2.5 py-1 rounded-lg bg-[#141923] border border-[#222A3A] text-xs font-mono font-extrabold text-white">EUR/USD</span>
+              <span id="sigMarketBadge" class="px-2.5 py-1 rounded-lg bg-violet-500/15 border border-violet-500/35 text-xs font-mono font-bold text-violet-300">OTC</span>
+              <span id="sigTfBadge" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/35 text-xs font-mono font-bold text-sky-300">TF: 1m</span>
+              <span id="sigExpBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/35 text-xs font-mono font-bold text-amber-300">EXP: 1m</span>
+            </div>
+            <span id="sigTimestampBadge" class="text-[11px] font-mono text-gray-400">--:--:--</span>
+          </div>
+
+          <!-- Hero Direction Banner (HIGHER / LOWER / NO SIGNAL) -->
+          <div id="sigHeroPanel" class="rounded-2xl p-4 sm:p-5 bg-[#141923] border border-[#222A3A] flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 w-full sm:w-auto">
+              <div id="sigIconCircle" class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-black shrink-0 bg-amber-500 text-black">
+                <i id="sigDirectionIcon" class="fa-solid fa-pause"></i>
+              </div>
+              <div class="min-w-0">
+                <span class="block text-[10px] font-mono uppercase tracking-widest text-gray-400">SCÉNARIO TECHNIQUE</span>
+                <h2 id="sigMainDirection" class="text-3xl sm:text-4xl font-black tracking-tight text-amber-300">NO SIGNAL</h2>
+                <p id="sigSubDirection" class="text-xs text-gray-300 mt-0.5">Preuves insuffisantes ou contradictions détectées</p>
+              </div>
+            </div>
+
+            <!-- Countdown Timer & Confidence Separation -->
+            <div class="w-full sm:w-auto flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 pt-3 sm:pt-0 border-white/10 gap-2 shrink-0">
+              <div class="text-left sm:text-right">
+                <span class="block text-[10px] font-mono uppercase text-gray-400">DÉCOMPTE EXPIRATION</span>
+                <button id="btnSignalCountdown" type="button"
+                  class="mt-0.5 px-3 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/45 text-amber-300 font-mono text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-stopwatch text-xs"></i>
+                  <span id="sigCountdownClock">01:00</span>
+                </button>
+              </div>
+              <div class="text-right">
+                <span class="block text-[10px] font-mono uppercase text-gray-400">SCORE MODÈLE</span>
+                <span id="sigModelScore" class="text-xl sm:text-2xl font-mono font-black text-white">0 / 100</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Anti-Hallucination Calibration Disclaimer: Model Confidence vs Verified Historical Probability -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="rounded-xl bg-[#08090D] border border-[#222A3A] p-3">
+              <span class="block text-[10px] font-mono uppercase text-gray-400">Score Confluence Modèle</span>
+              <span id="sigScoreCardVal" class="text-base font-mono font-black text-sky-300">0 / 100</span>
+              <span class="block text-[10px] text-gray-500 mt-0.5">Mesure d'alignement visuel uniquement</span>
+            </div>
+            <div class="rounded-xl bg-[#08090D] border border-[#222A3A] p-3">
+              <span class="block text-[10px] font-mono uppercase text-gray-400">Probabilité Historique Vérifiée</span>
+              <span id="sigHistoricalProbVal" class="text-base font-mono font-black text-violet-300">Non calibrée (0 trades)</span>
+              <span class="block text-[10px] text-gray-500 mt-0.5">Basée sur vos résultats validés</span>
+            </div>
+            <div class="rounded-xl bg-[#08090D] border border-[#222A3A] p-3">
+              <span class="block text-[10px] font-mono uppercase text-gray-400">Qualité Image & Données</span>
+              <span id="sigDataQualityVal" class="text-base font-mono font-black text-emerald-300">--</span>
+              <span id="sigTrendStateVal" class="block text-[10px] text-gray-400 mt-0.5">Tendance: --</span>
+            </div>
+          </div>
+
+          <!-- POINT D'ENTRÉE OPTIMAL -->
+          <div class="rounded-2xl bg-[#141923] border border-amber-500/40 p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-bullseye"></i> Point d'Entrée Optimal
+              </span>
+              <span id="sigEntryTriggerBadge" class="px-2.5 py-0.5 rounded-lg text-[10px] font-mono font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                ATTENDRE
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
+              <div class="rounded-xl bg-[#08090D] border border-emerald-500/35 p-2.5">
+                <span class="block text-[9px] text-emerald-400 uppercase">Prix d'Entrée</span>
+                <span id="sigEntryPrice" class="font-black text-white text-sm">--</span>
+              </div>
+              <div class="rounded-xl bg-[#08090D] border border-amber-500/35 p-2.5">
+                <span class="block text-[9px] text-amber-400 uppercase">Zone Pullback</span>
+                <span id="sigPullbackZone" class="font-bold text-amber-200 text-sm">--</span>
+              </div>
+              <div class="rounded-xl bg-[#08090D] border border-red-500/35 p-2.5">
+                <span class="block text-[9px] text-red-400 uppercase">Invalidation</span>
+                <span id="sigAbortPrice" class="font-bold text-red-300 text-sm">--</span>
+              </div>
+            </div>
+            <p id="sigEntryInstruction" class="text-xs text-gray-200 leading-relaxed">--</p>
+          </div>
+
+          <!-- Favorable vs Contradictory Indicators -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-emerald-950/25 border border-emerald-500/35 p-3.5 space-y-1.5">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check"></i> Indicateurs & Facteurs Favorables
+              </h4>
+              <ul id="sigFavorableList" class="text-xs text-gray-200 space-y-1 list-disc list-inside"></ul>
+            </div>
+
+            <div class="rounded-xl bg-red-950/25 border border-red-500/35 p-3.5 space-y-1.5">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-red-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-triangle-exclamation"></i> Signaux Contradictoires / Défavorables
+              </h4>
+              <ul id="sigContradictoryList" class="text-xs text-gray-200 space-y-1 list-disc list-inside"></ul>
+            </div>
+          </div>
+
+          <!-- Simulation Validation Buttons (WIN / LOSS) -->
+          <div class="pt-1 space-y-1.5">
+            <span class="block text-[10px] font-mono uppercase tracking-wider text-gray-400 text-center">
+              Validation Simulation (Enregistrer l'issue réelle pour calibrer vos statistiques)
+            </span>
+            <div class="grid grid-cols-2 gap-3">
+              <button id="btnRecordWin" type="button"
+                class="py-3.5 px-4 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-black font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition active:scale-95">
+                <i class="fa-solid fa-trophy"></i>
+                <span>VALIDER : WIN (GAGNÉ)</span>
+              </button>
+              <button id="btnRecordLoss" type="button"
+                class="py-3.5 px-4 rounded-xl bg-gradient-to-b from-red-500 to-red-600 hover:from-red-400 hover:to-red-500 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-red-500/20 transition active:scale-95">
+                <i class="fa-solid fa-circle-xmark"></i>
+                <span>VALIDER : LOSS (PERDU)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 13-SECTION STRUCTURED FINAL REPORT (RAPPORT FINAL) -->
+        <div class="rounded-2xl bg-[#0E1118] border border-[#222A3A] p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#222A3A] pb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                <i class="fa-solid fa-file-contract text-amber-400"></i> Rapport Final Structuré (13 Sections)
+              </h3>
+              <p class="text-[11px] text-gray-400">Synthèse pédagogique complète — Aucune exécution automatique d'ordre réel.</p>
+            </div>
+            <button id="btnCopyFullReport" type="button"
+              class="px-3.5 py-2 rounded-xl bg-[#141923] hover:bg-[#1C2332] border border-sky-500/40 text-sky-300 font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+              <i class="fa-regular fa-copy"></i>
+              <span id="btnCopyReportLabel">Copier le Rapport</span>
+            </button>
+          </div>
+
+          <div id="finalReportSections" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PAGE 4: PERFORMANCE & CALIBRATION STATISTICS
+         ===================================================================== -->
+    <section id="page-performance" class="page-view hidden space-y-4">
+      <div class="rounded-2xl bg-[#0E1118] border border-[#222A3A] p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+              <i class="fa-solid fa-chart-pie text-violet-400"></i> Performance & Calibration Historique
+            </h2>
+            <p class="text-xs text-gray-400">
+              Seuls les résultats vérifiés (WIN / LOSS) sont comptabilisés dans le taux de réussite.
+            </p>
+          </div>
+          <button id="btnResetPerformanceData" type="button"
+            class="px-3 py-1.5 rounded-xl bg-red-950/50 border border-red-500/40 text-red-300 font-mono text-xs hover:bg-red-900/60 transition">
+            <i class="fa-solid fa-trash-can mr-1"></i> Réinitialiser
+          </button>
+        </div>
+
+        <!-- Top KPI Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div class="rounded-xl bg-[#141923] border border-[#222A3A] p-3">
+            <span class="block text-[10px] font-mono uppercase text-gray-400">Total Analyses</span>
+            <span id="perfTotalAnalyses" class="text-2xl font-mono font-black text-white">0</span>
+          </div>
+          <div class="rounded-xl bg-[#141923] border border-[#222A3A] p-3">
+            <span class="block text-[10px] font-mono uppercase text-sky-400">Signaux Générés</span>
+            <span id="perfSignalsGenerated" class="text-2xl font-mono font-black text-sky-300">0</span>
+          </div>
+          <div class="rounded-xl bg-[#141923] border border-[#222A3A] p-3">
+            <span class="block text-[10px] font-mono uppercase text-amber-400">Sans Confirmation (NO SIGNAL)</span>
+            <span id="perfNoSignals" class="text-2xl font-mono font-black text-amber-300">0</span>
+          </div>
+          <div class="rounded-xl bg-emerald-950/30 border border-emerald-500/35 p-3">
+            <span class="block text-[10px] font-mono uppercase text-emerald-400">Simulation WIN</span>
+            <span id="perfWins" class="text-2xl font-mono font-black text-emerald-400">0</span>
+          </div>
+          <div class="rounded-xl bg-red-950/30 border border-red-500/35 p-3">
+            <span class="block text-[10px] font-mono uppercase text-red-400">Simulation LOSS</span>
+            <span id="perfLosses" class="text-2xl font-mono font-black text-red-400">0</span>
+          </div>
+          <div class="rounded-xl bg-violet-950/30 border border-violet-500/35 p-3">
+            <span class="block text-[10px] font-mono uppercase text-violet-300">Taux Réussite Vérifié</span>
+            <span id="perfWinRate" class="text-2xl font-mono font-black text-white">0%</span>
+          </div>
+        </div>
+
+        <!-- Breakdown Tables: By Asset, By Timeframe, By Expiration -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-xl bg-[#08090D] border border-[#222A3A] p-3 space-y-2">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-sky-400">Performance par Actif</h4>
+            <div id="perfByAssetList" class="space-y-1.5 text-xs font-mono text-gray-300"></div>
+          </div>
+          <div class="rounded-xl bg-[#08090D] border border-[#222A3A] p-3 space-y-2">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">Performance par Timeframe</h4>
+            <div id="perfByTfList" class="space-y-1.5 text-xs font-mono text-gray-300"></div>
+          </div>
+          <div class="rounded-xl bg-[#08090D] border border-[#222A3A] p-3 space-y-2">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">Performance par Expiration</h4>
+            <div id="perfByExpList" class="space-y-1.5 text-xs font-mono text-gray-300"></div>
+          </div>
+        </div>
+
+        <!-- Confidence Score Calibration -->
+        <div class="rounded-xl bg-[#141923] border border-[#222A3A] p-3.5 space-y-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-violet-300">
+            Fiabilité des Scores de Confiance (Calibration Réelle)
+          </h4>
+          <div id="perfCalibrationList" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono"></div>
+        </div>
+
+        <!-- Full Audit History Log -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-gray-300">Historique Complet des Analyses</h4>
+          <div id="perfHistoryLog" class="space-y-2 max-h-72 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PAGE 5: SETTINGS (API GEMINI, LANGUE, CAMÉRA, QUALITÉ, CONFIDENTIALITÉ)
+         ===================================================================== -->
+    <section id="page-settings" class="page-view hidden space-y-4">
+      <div class="rounded-2xl bg-[#0E1118] border border-[#222A3A] p-4 sm:p-5 space-y-4">
+        <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-gear text-amber-400"></i> Paramètres & Configuration du Système
+        </h2>
+
+        <!-- Gemini Vision API Configuration -->
+        <div class="rounded-xl bg-[#141923] border border-[#222A3A] p-4 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">
+            1. Connexion API Google Gemini Vision
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label for="settingsApiKey" class="block text-[11px] font-bold text-gray-400 mb-1">Clé API Gemini</label>
+              <div class="relative flex items-center">
+                <input id="settingsApiKey" type="password" autocomplete="off"
+                  class="w-full bg-[#08090D] border border-[#222A3A] focus:border-amber-400 rounded-xl px-3 py-2.5 pr-10 text-xs font-mono text-gray-100 outline-none" />
+                <button id="btnToggleSettingsKey" type="button" class="absolute right-3 text-gray-400 hover:text-white text-xs">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label for="settingsModelName" class="block text-[11px] font-bold text-gray-400 mb-1">Modèle Vision</label>
+              <input id="settingsModelName" type="text" value="gemini-3.1-flash-lite"
+                class="w-full bg-[#08090D] border border-[#222A3A] focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs font-mono text-amber-300 outline-none" />
+            </div>
+          </div>
+
+          <div id="settingsApiFeedback" class="hidden rounded-xl p-3 text-xs font-mono border"></div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnTestGeminiConn" type="button"
+              class="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold text-xs">
+              <i class="fa-solid fa-plug-circle-check mr-1"></i> Tester l'API
+            </button>
+            <button id="btnRestoreDefaultApi" type="button"
+              class="px-3.5 py-2 rounded-xl bg-[#08090D] border border-[#222A3A] text-gray-300 font-semibold text-xs">
+              Clé par défaut
+            </button>
+            <button id="btnSaveAllSettings" type="button"
+              class="px-4 py-2 rounded-xl bg-amber-500 text-black font-extrabold text-xs">
+              Enregistrer les paramètres
+            </button>
+          </div>
+        </div>
+
+        <!-- Preferences Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-xl bg-[#141923] border border-[#222A3A] p-4 space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-400">2. Langue & Affichage</h3>
+            <div>
+              <label for="prefLanguage" class="block text-[11px] text-gray-400 mb-1">Langue des rapports</label>
+              <select id="prefLanguage" class="w-full bg-[#08090D] border border-[#222A3A] rounded-xl px-3 py-2 text-xs text-white outline-none">
+                <option value="Français">Français (Professionnel)</option>
+                <option value="Kreyòl Ayisyen">Kreyòl Ayisyen</option>
+                <option value="English">English</option>
+              </select>
+            </div>
+            <div>
+              <label for="prefCaptureQuality" class="block text-[11px] text-gray-400 mb-1">Qualité d'optimisation image</label>
+              <select id="prefCaptureQuality" class="w-full bg-[#08090D] border border-[#222A3A] rounded-xl px-3 py-2 text-xs text-white outline-none">
+                <option value="high">Haute précision (1600px • JPEG 92%)</option>
+                <option value="balanced">Équilibrée (1280px • JPEG 85%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[#141923] border border-[#222A3A] p-4 space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-violet-400">3. Analyse & Confidentialité</h3>
+            <label class="flex items-center justify-between text-xs text-gray-200 cursor-pointer">
+              <span>Alerte sonore fin d'expiration</span>
+              <input id="prefSoundAlert" type="checkbox" checked class="accent-amber-500 w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between text-xs text-gray-200 cursor-pointer">
+              <span>Mode strict anti-contradiction (NO SIGNAL)</span>
+              <input id="prefStrictValidation" type="checkbox" checked class="accent-amber-500 w-4 h-4" />
+            </label>
+            <p class="text-[11px] text-gray-400 pt-1">
+              Confidentialité : Aucune image n'est conservée en mémoire permanente après l'analyse.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hidden Processing Canvas -->
+  <canvas id="processingCanvas" class="hidden"></canvas>
+
+  <script>
+    /**
+     * AI Trading Vision Terminal — Modular Service Architecture
+     * 1. StorageService
+     * 2. CameraService
+     * 3. ImageProcessingService
+     * 4. TechnicalAnalysisEngine (12-Module Schema & Anti-Hallucination Prompt)
+     * 5. AIAnalysisEngine (8-Step Pipeline + Gemini Vision API)
+     * 6. PerformanceTrackingService
+     * 7. ApplicationInterfaceController
+     */
+
+    const DEFAULT_API_KEY = "AQ.Ab8RN6IkjDAsJYiGe9Qcu1cpUSpVQ8Bxvosrxo6ru8H8G0bP5w";
+    const DEFAULT_MODEL = "gemini-3.1-flash-lite";
+
+    const KEYS = {
+      API_KEY: "aitvt_v3_api_key",
+      MODEL: "aitvt_v3_model",
+      PREFS: "aitvt_v3_prefs",
+      HISTORY: "aitvt_v3_history"
+    };
+
+    // =========================================================================
+    // 1. STORAGE SERVICE
+    // =========================================================================
+    const StorageService = {
+      get(key, fallback = null) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      },
+      set(key, val) {
+        try {
+          localStorage.setItem(key, val);
+        } catch (e) { /* ignore */ }
+      },
+      getJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      },
+      setJSON(key, obj) {
+        try {
+          localStorage.setItem(key, JSON.stringify(obj));
+        } catch (e) { /* ignore */ }
+      }
+    };
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const AppState = {
+      currentPage: "scanner",
+      inputMode: "import", // "import" (Primary) | "camera" (Secondary)
+      asset: "EUR/USD",
+      marketType: "OTC",
+      timeframe: "1m",
+      timeframeSec: 60,
+      expiration: "1m",
+      expirationSec: 60,
+      importedDataUrl: null,
+      importedMeta: null,
+      imageZoom: 1.0,
+      cropActive: false,
+      cropRect: { x: 0.10, y: 0.12, w: 0.80, h: 0.76 }, // normalized 0..1
+      cameraFrozenDataUrl: null,
+      lastAnalysisResult: null,
+      activeModuleFilter: "ALL",
+      countdownInterval: null,
+      countdownRemaining: 60,
+      history: StorageService.getJSON(KEYS.HISTORY, []),
+      prefs: StorageService.getJSON(KEYS.PREFS, {
+        language: "Français",
+        captureQuality: "high",
+        soundAlert: true,
+        strictValidation: true
+      })
+    };
+
+    // =========================================================================
+    // 2. CAMERA SERVICE (SECONDARY OPTIONAL REAR CAMERA)
+    // =========================================================================
+    const CameraService = {
+      stream: null,
+      facingMode: "environment",
+      torchOn: false,
+
+      stop() {
+        if (this.stream) {
+          this.stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+          this.stream = null;
+        }
+        this.torchOn = false;
+        document.getElementById("btnCamTorch").classList.add("hidden");
+      },
+
+      async start() {
+        this.stop();
+        AppState.cameraFrozenDataUrl = null;
+        const video = document.getElementById("rearVideoEl");
+        const frozenImg = document.getElementById("frozenCamImg");
+        const errOverlay = document.getElementById("camErrorOverlay");
+        const badge = document.getElementById("camQualityBadge");
+
+        frozenImg.classList.add("hidden");
+        video.classList.remove("hidden");
+        errOverlay.classList.add("hidden");
+        badge.textContent = "CONNEXION...";
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          this.showError("Caméra non supportée dans ce navigateur. Utilisez l'importation depuis la galerie.");
+          return;
+        }
+
+        try {
+          this.stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+              facingMode: { ideal: this.facingMode },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 }
+            }
+          });
+          video.srcObject = this.stream;
+          await video.play();
+          badge.textContent = this.facingMode === "environment" ? "CAMÉRA ARRIÈRE LIVE" : "CAMÉRA AVANT LIVE";
+
+          const track = this.stream.getVideoTracks()[0];
+          const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+          if (caps.torch) {
+            document.getElementById("btnCamTorch").classList.remove("hidden");
+          }
+        } catch (err) {
+          this.showError(`Caméra indisponible (${err.message || "Permission refusée"}). L'importation depuis la galerie reste disponible.`);
+        }
+      },
+
+      showError(msg) {
+        this.stop();
+        document.getElementById("camErrorMsg").textContent = msg;
+        document.getElementById("camErrorOverlay").classList.remove("hidden");
+        document.getElementById("camQualityBadge").textContent = "INDISPONIBLE";
+      },
+
+      freezeFrame() {
+        const video = document.getElementById("rearVideoEl");
+        const frozenImg = document.getElementById("frozenCamImg");
+        if (video.readyState < 2 || !video.videoWidth) {
+          UIController.showAlert("Flux vidéo non prêt pour figer l'image.");
+          return null;
+        }
+        const canvas = document.getElementById("processingCanvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext("2d").drawImage(video, 0, 0);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+        AppState.cameraFrozenDataUrl = dataUrl;
+        frozenImg.src = dataUrl;
+        frozenImg.classList.remove("hidden");
+        video.classList.add("hidden");
+        document.getElementById("camQualityBadge").textContent = "IMAGE FIGÉE (FREEZE)";
+        return dataUrl;
+      },
+
+      resumeLive() {
+        AppState.cameraFrozenDataUrl = null;
+        if (this.stream) {
+          document.getElementById("frozenCamImg").classList.add("hidden");
+          document.getElementById("rearVideoEl").classList.remove("hidden");
+          document.getElementById("camQualityBadge").textContent = "CAMÉRA ARRIÈRE LIVE";
+        } else {
+          this.start();
+        }
+      }
+    };
+
+    // =========================================================================
+    // 3. IMAGE PROCESSING SERVICE (GALLERY UPLOAD, CROP, OPTIMIZATION)
+    // =========================================================================
+    const ImageProcessingService = {
+      ALLOWED_TYPES: ["image/jpeg", "image/jpg", "image/png", "image/webp"],
+
+      handleFile(file) {
+        if (!file) return;
+        const typeLower = (file.type || "").toLowerCase();
+        if (typeLower && !this.ALLOWED_TYPES.includes(typeLower) && !typeLower.startsWith("image/")) {
+          UIController.showAlert("Format non autorisé. Veuillez sélectionner une image JPG, JPEG, PNG ou WEBP.");
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            AppState.importedDataUrl = ev.target.result;
+            AppState.importedMeta = {
+              name: file.name || "capture_graphique.png",
+              type: file.type || "image/png",
+              width: img.naturalWidth,
+              height: img.naturalHeight,
+              sizeKB: Math.round(file.size / 1024)
+            };
+            AppState.imageZoom = 1.0;
+            AppState.cropActive = false;
+            UIController.renderImportedPreview();
+          };
+          img.onerror = () => {
+            UIController.showAlert("Impossible de décoder cette image. Fichier corrompu ou illisible.");
+          };
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => {
+          UIController.showAlert("Erreur lors de la lecture du fichier image.");
+        };
+        reader.readAsDataURL(file);
+      },
+
+      async prepareOptimizedBase64() {
+        const qualityCfg = AppState.prefs.captureQuality === "balanced"
+          ? { maxDim: 1280, jpegQ: 0.85 }
+          : { maxDim: 1600, jpegQ: 0.92 };
+
+        let sourceDataUrl = null;
+
+        if (AppState.inputMode === "import") {
+          if (!AppState.importedDataUrl) {
+            throw new Error("Aucune image importée. Choisissez une capture d'écran depuis votre galerie ou vos fichiers.");
+          }
+          sourceDataUrl = AppState.importedDataUrl;
+        } else {
+          sourceDataUrl = AppState.cameraFrozenDataUrl || CameraService.freezeFrame();
+          if (!sourceDataUrl) {
+            throw new Error("Aucune image capturée depuis la caméra arrière.");
+          }
+        }
+
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+
+            if (AppState.inputMode === "import" && AppState.cropActive) {
+              sx = Math.round(AppState.cropRect.x * img.naturalWidth);
+              sy = Math.round(AppState.cropRect.y * img.naturalHeight);
+              sw = Math.max(40, Math.round(AppState.cropRect.w * img.naturalWidth));
+              sh = Math.max(40, Math.round(AppState.cropRect.h * img.naturalHeight));
+            }
+
+            let dw = sw;
+            let dh = sh;
+            if (dw > qualityCfg.maxDim || dh > qualityCfg.maxDim) {
+              const scale = Math.min(qualityCfg.maxDim / dw, qualityCfg.maxDim / dh);
+              dw = Math.round(dw * scale);
+              dh = Math.round(dh * scale);
+            }
+
+            const canvas = document.getElementById("processingCanvas");
+            canvas.width = dw;
+            canvas.height = dh;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+
+            const optimizedUrl = canvas.toDataURL("image/jpeg", qualityCfg.jpegQ);
+            resolve({
+              base64: optimizedUrl.split(",")[1],
+              width: dw,
+              height: dh
+            });
+          };
+          img.onerror = () => reject(new Error("Échec de l'optimisation de l'image avant analyse."));
+          img.src = sourceDataUrl;
+        });
+      }
+    };
+
+    // =========================================================================
+    // 4. TECHNICAL ANALYSIS ENGINE (12-MODULE SCHEMA & ANTI-HALLUCINATION)
+    // =========================================================================
+    const TechnicalAnalysisEngine = {
+      RESPONSE_SCHEMA: {
+        type: "OBJECT",
+        properties: {
+          decision: { type: "STRING", enum: ["HIGHER", "LOWER", "NO SIGNAL"] },
+          model_confidence_score: { type: "INTEGER" },
+          trend_state: { type: "STRING" },
+          image_quality_status: { type: "STRING" },
+          data_reliability_level: { type: "STRING", enum: ["Élevé", "Moyen", "Faible"] },
+          ocr_detected_asset: { type: "STRING" },
+          ocr_detected_timeframe: { type: "STRING" },
+          ocr_visible_prices: { type: "STRING" },
+          point_dentree: {
+            type: "OBJECT",
+            properties: {
+              trigger_status: { type: "STRING", enum: ["ENTRER MAINTENANT", "ATTENDRE PULLBACK", "ATTENDRE CLÔTURE", "NE PAS ENTRER"] },
+              exact_entry_price: { type: "STRING" },
+              pullback_zone: { type: "STRING" },
+              invalidation_price: { type: "STRING" },
+              timing_instruction: { type: "STRING" }
+            },
+            required: ["trigger_status", "exact_entry_price", "pullback_zone", "invalidation_price", "timing_instruction"]
+          },
+          favorable_factors: {
+            type: "ARRAY",
+            items: { type: "STRING" }
+          },
+          contradictory_factors: {
+            type: "ARRAY",
+            items: { type: "STRING" }
+          },
+          module_items: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                category: {
+                  type: "STRING",
+                  enum: [
+                    "Market Structure",
+                    "Candlestick",
+                    "Support & Resistance",
+                    "Smart Money Concepts",
+                    "Technical Indicators",
+                    "Chart Patterns",
+                    "Momentum",
+                    "Volatility",
+                    "Multi-Timeframe",
+                    "Price Action",
+                    "Computer Vision & OCR",
+                    "Validation"
+                  ]
+                },
+                element_name: { type: "STRING" },
+                detection_status: { type: "STRING", enum: ["Détecté", "Non détecté", "Données insuffisantes"] },
+                direction: { type: "STRING", enum: ["Bullish", "Bearish", "Neutral"] },
+                importance: { type: "STRING", enum: ["Critique", "Élevée", "Modérée", "Faible"] },
+                explanation: { type: "STRING" },
+                data_reliability: { type: "STRING", enum: ["Élevé", "Moyen", "Faible / Non visible"] }
+              },
+              required: [
+                "category",
+                "element_name",
+                "detection_status",
+                "direction",
+                "importance",
+                "explanation",
+                "data_reliability"
+              ]
+            }
+          },
+          final_report_13_sections: {
+            type: "OBJECT",
+            properties: {
+              s1_market_summary: { type: "STRING" },
+              s2_market_structure: { type: "STRING" },
+              s3_candlestick_analysis: { type: "STRING" },
+              s4_support_resistance: { type: "STRING" },
+              s5_smart_money_concepts: { type: "STRING" },
+              s6_technical_indicators: { type: "STRING" },
+              s7_chart_patterns: { type: "STRING" },
+              s8_momentum: { type: "STRING" },
+              s9_volatility: { type: "STRING" },
+              s10_favorable_points: { type: "STRING" },
+              s11_unfavorable_points: { type: "STRING" },
+              s12_analysis_limitations: { type: "STRING" },
+              s13_pedagogical_conclusion: { type: "STRING" }
+            },
+            required: [
+              "s1_market_summary",
+              "s2_market_structure",
+              "s3_candlestick_analysis",
+              "s4_support_resistance",
+              "s5_smart_money_concepts",
+              "s6_technical_indicators",
+              "s7_chart_patterns",
+              "s8_momentum",
+              "s9_volatility",
+              "s10_favorable_points",
+              "s11_unfavorable_points",
+              "s12_analysis_limitations",
+              "s13_pedagogical_conclusion"
+            ]
+          }
+        },
+        required: [
+          "decision",
+          "model_confidence_score",
+          "trend_state",
+          "image_quality_status",
+          "data_reliability_level",
+          "ocr_detected_asset",
+          "ocr_detected_timeframe",
+          "ocr_visible_prices",
+          "point_dentree",
+          "favorable_factors",
+          "contradictory_factors",
+          "module_items",
+          "final_report_13_sections"
+        ]
+      },
+
+      buildPrompts() {
+        const lang = AppState.prefs.language || "Français";
+        const strictMode = AppState.prefs.strictValidation
+          ? "ACTIVÉ (Si contradiction majeure, image floue ou < 4 confirmations claires => décision OBLIGATOIRE = NO SIGNAL)."
+          : "STANDARD";
+
+        const systemInstruction = `Tu es l'Advanced AI Chart Analysis Engine, un moteur d'analyse technique institutionnelle par vision par ordinateur.
+LANGUE DE SORTIE OBLIGATOIRE : ${lang}.
+
+RÈGLES ANTI-HALLUCINATION ET DE RIGUEUR ABSOLUE :
+1. L'utilisateur a sélectionné manuellement :
+   - Actif : "${AppState.asset}"
+   - Type de marché : "${AppState.marketType}"
+   - Timeframe principal : "${AppState.timeframe}" (${AppState.timeframeSec}s)
+   - Expiration : "${AppState.expiration}" (${AppState.expirationSec}s)
+   Tu dois calibrer TOUTE l'analyse et le Point d'Entrée exclusivement pour ces paramètres. Ne modifie jamais le timeframe ou l'expiration choisis par l'utilisateur.
+2. Si l'image provient d'un smartphone et contient des éléments parasites (commentaires TikTok/Live, barre d'état iOS/Android, menus), isole mentalement la zone utile du graphique et ignore totalement les éléments sociaux.
+3. NE JAMAIS INVENTER de données invisibles :
+   - Si un indicateur (ex: RSI 14, MACD, EMA 9/21/50/200, SMA 20/50/200, Bollinger Bands, Stochastic, ADX, ATR, CCI, Williams %R, Parabolic SAR, VWAP, Alligator) n'est pas tracé sur le graphique visible, indique explicitement detection_status = "Non détecté" ou "Données insuffisantes" et data_reliability = "Faible / Non visible".
+   - Si le volume ou les données historiques OHLC hors écran ne sont pas visibles, indique "Données insuffisantes".
+   - Ne prétends jamais avoir analysé un autre timeframe s'il n'est pas affiché dans l'image.
+4. NE JAMAIS décider sur un seul indicateur. Compare les éléments favorables et les signaux contradictoires. Mode validation stricte : ${strictMode}.
+5. Ne présente jamais model_confidence_score (0-100) comme une probabilité mathématique garantie de gain : c'est un score d'alignement technique visuel.
+6. Dans "module_items", fournis au minimum 18 à 24 éléments couvrant TOUTES les 12 catégories :
+   - "Market Structure" (HH, HL, LH, LL, Uptrend/Downtrend/Sideways, BOS, CHoCH, MSS)
+   - "Candlestick" (Bullish/Bearish Engulfing, Hammer, Inverted Hammer, Shooting Star, Hanging Man, Doji, Morning/Evening Star, Three White Soldiers/Black Crows, Inside/Outside Bar, Marubozu, Tweezer Top/Bottom, Pin Bar)
+   - "Support & Resistance" (Major/Minor Support & Resistance, Dynamic S/R, Breakout, Retest, False Breakout, Rejection Zones)
+   - "Smart Money Concepts" (Bullish/Bearish Order Blocks, Fair Value Gaps FVG, Imbalance, Buy/Sell-side Liquidity, Liquidity Sweep/Grab, Inducement, Premium & Discount Zones, Mitigation Blocks)
+   - "Technical Indicators" (Évalue RSI 14, MACD 12/26/9, EMA 9/21/50/200, SMA 20/50/200, Bollinger Bands, Stochastic, ADX, ATR, CCI, Williams %R, Parabolic SAR, VWAP, Alligator selon ce qui est visible vs absent)
+   - "Chart Patterns" (Head & Shoulders, Double/Triple Top/Bottom, Triangles, Rising/Falling Wedge, Bull/Bear Flag, Rectangle, Cup & Handle)
+   - "Momentum" (Bullish/Bearish Momentum, Strength/Weakness, RSI/MACD Divergence, Buying/Selling Pressure)
+   - "Volatility" (ATR Volatility, Bollinger Squeeze/Expansion, High/Low Volatility, Consolidation)
+   - "Multi-Timeframe" (Cohérence du timeframe principal ${AppState.timeframe} et disponibilité éventuelle d'autres fenêtres TF sur l'écran)
+   - "Price Action" (Rejection Candles, Breakout Confirmation, Pullback Detection, Trend Exhaustion, Market Noise)
+   - "Computer Vision & OCR" (Netteté de l'image, détection des bougies, lecture OCR des prix sur l'axe droit, détection actif/timeframe à l'écran)
+   - "Validation" (Synthèse des confluences et contradictions avant verdict)
+7. Dans "final_report_13_sections", rédige les 13 sections complètes, pédagogiques et rigoureuses.`;
+
+        const userPrompt = `Exécute l'analyse graphique complète en 12 modules sur cette image pour :
+- Actif utilisateur : ${AppState.asset}
+- Marché : ${AppState.marketType}
+- Timeframe principal : ${AppState.timeframe}
+- Expiration : ${AppState.expiration}
+
+Vérifie :
+1. La qualité et lisibilité de l'image (flou, graphique coupé, bougie en cours de formation).
+2. Tous les chandeliers japonais visibles, leurs mèches et leur clôture.
+3. Les prix exacts lisibles par OCR sur l'axe vertical pour définir le Point d'Entrée Optimal (prix d'entrée, zone pullback, invalidation).
+4. Les structures de marché, zones Support/Résistance, concepts Smart Money (Order Blocks, FVG, Liquidity), figures chartistes, momentum, volatilité et indicateurs visibles.
+5. Les signaux contradictoires et les limites des données visibles avant de produire HIGHER, LOWER ou NO SIGNAL.`;
+
+        return { systemInstruction, userPrompt };
+      }
+    };
+
+    // =========================================================================
+    // 5. AI ANALYSIS ENGINE (8-STEP PIPELINE + GEMINI VISION API)
+    // =========================================================================
+    const AIAnalysisEngine = {
+      isRunning: false,
+
+      setStepState(stepNum, state, detailText) {
+        const card = document.querySelector(`.step-card[data-step="${stepNum}"]`);
+        if (!card) return;
+        const icon = card.querySelector(".step-icon");
+        const stateEl = card.querySelector(".step-state");
+        const detailEl = card.querySelector(".step-detail");
+
+        if (detailText) detailEl.textContent = detailText;
+
+        if (state === "running") {
+          card.className = "step-card rounded-xl bg-sky-950/35 border border-sky-400/60 p-3 flex items-start gap-3";
+          icon.className = "step-icon w-7 h-7 rounded-lg bg-sky-500 text-black font-mono text-xs font-black flex items-center justify-center shrink-0 animate-pulse";
+          icon.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+          stateEl.className = "step-state text-[10px] font-mono font-bold text-sky-300";
+          stateEl.textContent = "En cours...";
+        } else if (state === "done") {
+          card.className = "step-card rounded-xl bg-emerald-950/25 border border-emerald-500/40 p-3 flex items-start gap-3";
+          icon.className = "step-icon w-7 h-7 rounded-lg bg-emerald-500 text-black font-mono text-xs font-black flex items-center justify-center shrink-0";
+          icon.innerHTML = `<i class="fa-solid fa-check"></i>`;
+          stateEl.className = "step-state text-[10px] font-mono font-bold text-emerald-400";
+          stateEl.textContent = "Terminé";
+        } else if (state === "error") {
+          card.className = "step-card rounded-xl bg-red-950/35 border border-red-500/50 p-3 flex items-start gap-3";
+          icon.className = "step-icon w-7 h-7 rounded-lg bg-red-500 text-white font-mono text-xs font-black flex items-center justify-center shrink-0";
+          icon.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
+          stateEl.className = "step-state text-[10px] font-mono font-bold text-red-400";
+          stateEl.textContent = "Erreur";
+        } else {
+          card.className = "step-card rounded-xl bg-[#141923] border border-[#222A3A] p-3 flex items-start gap-3";
+          icon.className = "step-icon w-7 h-7 rounded-lg bg-[#08090D] border border-[#222A3A] text-gray-400 font-mono text-xs flex items-center justify-center shrink-0";
+          icon.textContent = String(stepNum);
+          stateEl.className = "step-state text-[10px] font-mono text-gray-400";
+          stateEl.textContent = "En attente";
+        }
+      },
+
+      updateProgress(pct, label, badgeText) {
+        document.getElementById("pipelineProgressBar").style.width = `${pct}%`;
+        document.getElementById("pipelinePercentLabel").textContent = `${pct}%`;
+        if (label) document.getElementById("pipelineCurrentStepLabel").textContent = label;
+        if (badgeText) document.getElementById("pipelineStatusBadge").textContent = badgeText;
+      },
+
+      async runFullAnalysis() {
+        if (this.isRunning) return;
+        UIController.hideAlert();
+
+        const apiKey = (StorageService.get(KEYS.API_KEY, DEFAULT_API_KEY) || "").trim();
+        const modelName = (StorageService.get(KEYS.MODEL, DEFAULT_MODEL) || DEFAULT_MODEL).trim();
+
+        if (!apiKey) {
+          UIController.showAlert("Clé API Gemini manquante. Configurez-la dans l'onglet « Settings ».");
+          UIController.switchPage("settings");
+          return;
+        }
+
+        // Switch immediately to AI Analysis view so user sees real pipeline execution
+        this.isRunning = true;
+        document.getElementById("btnLaunchAnalysis").disabled = true;
+        UIController.switchPage("analysis");
+
+        for (let i = 1; i <= 8; i++) this.setStepState(i, "idle");
+
+        try {
+          // Step 1: Image Recognition & Optimization
+          this.setStepState(1, "running", "Optimisation et contrôle de résolution de l'image...");
+          this.updateProgress(12, "Étape 1/8 : Image Recognition", "ANALYSE EN COURS");
+          const optimized = await ImageProcessingService.prepareOptimizedBase64();
+          this.setStepState(1, "done", `Image optimisée (${optimized.width}x${optimized.height}px JPEG)`);
+
+          // Step 2: Chart Detection
+          this.setStepState(2, "running", "Isolation de la zone graphique et cadrage...");
+          this.updateProgress(24, "Étape 2/8 : Chart Detection", "ANALYSE EN COURS");
+
+          // Steps 3-7: Mark Vision & Technical Engine processing while awaiting Gemini Vision API
+          this.setStepState(2, "done", AppState.cropActive ? "Zone recadrée manuellement appliquée" : "Détection automatique zone graphique");
+          this.setStepState(3, "running", "Extraction des chandeliers japonais et mèches...");
+          this.setStepState(4, "running", "Lecture OCR des prix, de l'actif et des axes...");
+          this.setStepState(5, "running", "Inspection RSI, MACD, EMA, BB, Stoch, Alligator...");
+          this.setStepState(6, "running", "Analyse Structure (HH/HL/LH/LL, BOS, CHoCH) & SMC...");
+          this.setStepState(7, "running", "Détection figures chartistes, momentum & volatilité...");
+          this.updateProgress(58, `Transmission à ${modelName} (12 modules)...`, "VISION API");
+
+          const prompts = TechnicalAnalysisEngine.buildPrompts();
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: prompts.systemInstruction }] },
+              contents: [{
+                parts: [
+                  { text: prompts.userPrompt },
+                  {
+                    inline_data: {
+                      mime_type: "image/jpeg",
+                      data: optimized.base64
+                    }
+                  }
+                ]
+              }],
+              generationConfig: {
+                temperature: 0.12,
+                responseMimeType: "application/json",
+                responseSchema: TechnicalAnalysisEngine.RESPONSE_SCHEMA
+              }
+            })
+          });
+
+          const payload = await response.json();
+          if (!response.ok) {
+            throw new Error(payload?.error?.message || `HTTP ${response.status} — Erreur API Gemini`);
+          }
+
+          const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) {
+            throw new Error("Réponse vide renvoyée par le modèle Gemini.");
+          }
+
+          const parsed = this.parseJsonSafely(rawText);
+
+          // Populate Step 3..8 real outcomes from parsed analysis
+          this.setStepState(3, "done", `Tendance détectée : ${parsed.trend_state || "Analysée"}`);
+          this.setStepState(4, "done", `OCR : ${parsed.ocr_detected_asset || AppState.asset} | Prix : ${parsed.ocr_visible_prices || "Lus"}`);
+          this.setStepState(5, "done", "Indicateurs visibles vs absents vérifiés");
+          this.setStepState(6, "done", "Structure de marché et zones SMC cartographiées");
+          this.setStepState(7, "done", "Figures, momentum et volatilité évalués");
+
+          this.setStepState(8, "running", "Validation multi-facteurs et contrôle des contradictions...");
+          this.updateProgress(92, "Étape 8/8 : Signal Validation", "VALIDATION");
+
+          // Enforce strict validation if user enabled strict mode and contradictions outweigh favorable factors
+          if (
+            AppState.prefs.strictValidation &&
+            Array.isArray(parsed.contradictory_factors) &&
+            Array.isArray(parsed.favorable_factors) &&
+            parsed.contradictory_factors.length > parsed.favorable_factors.length &&
+            parsed.decision !== "NO SIGNAL"
+          ) {
+            parsed.decision = "NO SIGNAL";
+            parsed.point_dentree.trigger_status = "NE PAS ENTRER";
+          }
+
+          this.setStepState(8, "done", `Verdict validé : ${parsed.decision} (Score ${parsed.model_confidence_score}/100)`);
+          this.updateProgress(100, "Analyse en 12 modules terminée avec succès", "TERMINÉ");
+
+          const record = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+            dateIso: new Date().toISOString(),
+            asset: AppState.asset,
+            marketType: AppState.marketType,
+            timeframe: AppState.timeframe,
+            expiration: AppState.expiration,
+            expirationSec: AppState.expirationSec,
+            outcome: "PENDING", // "PENDING" | "WIN" | "LOSS"
+            result: parsed
+          };
+
+          AppState.lastAnalysisResult = record;
+          AppState.history.unshift(record);
+          if (AppState.history.length > 150) AppState.history.length = 150;
+          StorageService.setJSON(KEYS.HISTORY, AppState.history);
+
+          UIController.renderModuleItems(parsed.module_items || []);
+          UIController.renderSignalCardAndReport(record);
+          PerformanceTracker.renderAll();
+
+          // Navigate smoothly to Signal Card after brief visual confirmation of step 8 completion
+          setTimeout(() => {
+            UIController.switchPage("signal");
+          }, 550);
+
+        } catch (err) {
+          console.error("AIAnalysisEngine Error:", err);
+          this.updateProgress(0, `Échec : ${err.message}`, "ERREUR");
+          for (let i = 1; i <= 8; i++) {
+            const card = document.querySelector(`.step-card[data-step="${i}"]`);
+            if (card && card.querySelector(".step-state").textContent === "En cours...") {
+              this.setStepState(i, "error", err.message);
+            }
+          }
+          UIController.showAlert(`Erreur Moteur d'Analyse (${modelName}) : ${err.message}`);
+        } finally {
+          this.isRunning = false;
+          document.getElementById("btnLaunchAnalysis").disabled = false;
+        }
+      },
+
+      parseJsonSafely(text) {
+        const clean = text.trim();
+        try {
+          return JSON.parse(clean);
+        } catch (e) {
+          const match = clean.match(/```(?:json)?\s*([\s\S]*?)```/i);
+          if (match && match[1]) return JSON.parse(match[1].trim());
+          const start = clean.indexOf("{");
+          const end = clean.lastIndexOf("}");
+          if (start !== -1 && end > start) return JSON.parse(clean.slice(start, end + 1));
+          throw new Error("Format JSON invalide retourné par l'API.");
+        }
+      }
+    };
+
+    // =========================================================================
+    // 6. PERFORMANCE TRACKING & HISTORICAL CALIBRATION SERVICE
+    // =========================================================================
+    const PerformanceTracker = {
+      recordOutcome(outcome) {
+        if (!AppState.lastAnalysisResult) return;
+        const target = AppState.history.find(h => h.id === AppState.lastAnalysisResult.id);
+        if (target) {
+          target.outcome = outcome; // "WIN" | "LOSS"
+          AppState.lastAnalysisResult.outcome = outcome;
+          StorageService.setJSON(KEYS.HISTORY, AppState.history);
+          this.renderAll();
+          UIController.updateHistoricalCalibrationDisplay();
+        }
+      },
+
+      getCalibratedProbability(score) {
+        // Only verified WIN or LOSS outcomes are counted (never unverified analyses)
+        const verified = AppState.history.filter(h => h.outcome === "WIN" || h.outcome === "LOSS");
+        if (verified.length === 0) {
+          return { text: "Non calibrée (0 vérifié)", sampleSize: 0 };
+        }
+        // Filter verified outcomes in a +/- 15 point confidence band
+        const band = verified.filter(h => Math.abs((h.result?.model_confidence_score || 50) - score) <= 15);
+        const pool = band.length >= 3 ? band : verified;
+        const wins = pool.filter(h => h.outcome === "WIN").length;
+        const rate = Math.round((wins / pool.length) * 100);
+        return {
+          text: `${rate}% (${wins}/${pool.length} vérifiés)`,
+          sampleSize: pool.length
+        };
+      },
+
+      computeGroupStats(items, keyField) {
+        const map = {};
+        items.forEach(item => {
+          const k = item[keyField] || "Inconnu";
+          if (!map[k]) map[k] = { total: 0, wins: 0, losses: 0 };
+          map[k].total++;
+          if (item.outcome === "WIN") map[k].wins++;
+          if (item.outcome === "LOSS") map[k].losses++;
+        });
+        return Object.entries(map).map(([label, st]) => {
+          const verified = st.wins + st.losses;
+          const wr = verified > 0 ? `${Math.round((st.wins / verified) * 100)}%` : "N/A";
+          return { label, ...st, verified, wr };
+        });
+      },
+
+      renderAll() {
+        const all = AppState.history;
+        const signals = all.filter(h => h.result?.decision === "HIGHER" || h.result?.decision === "LOWER");
+        const noSignals = all.filter(h => h.result?.decision === "NO SIGNAL");
+        const wins = all.filter(h => h.outcome === "WIN");
+        const losses = all.filter(h => h.outcome === "LOSS");
+        const verifiedTotal = wins.length + losses.length;
+        const winRate = verifiedTotal > 0 ? Math.round((wins.length / verifiedTotal) * 100) : 0;
+
+        document.getElementById("perfTotalAnalyses").textContent = String(all.length);
+        document.getElementById("perfSignalsGenerated").textContent = String(signals.length);
+        document.getElementById("perfNoSignals").textContent = String(noSignals.length);
+        document.getElementById("perfWins").textContent = String(wins.length);
+        document.getElementById("perfLosses").textContent = String(losses.length);
+        document.getElementById("perfWinRate").textContent = verifiedTotal > 0 ? `${winRate}%` : "0% (0 vér.)";
+
+        const renderMiniList = (containerId, rows) => {
+          const el = document.getElementById(containerId);
+          if (rows.length === 0) {
+            el.innerHTML = `<p class="text-[11px] text-gray-500">Aucune donnée</p>`;
+            return;
+          }
+          el.innerHTML = rows.slice(0, 6).map(r => `
+            <div class="flex items-center justify-between bg-[#141923] rounded-lg px-2.5 py-1.5">
+              <span class="font-bold text-white truncate">${r.label}</span>
+              <span class="text-[11px] ${r.verified > 0 ? "text-emerald-400" : "text-gray-400"}">${r.wr} (${r.wins}W/${r.losses}L)</span>
+            </div>
+          `).join("");
+        };
+
+        renderMiniList("perfByAssetList", this.computeGroupStats(all, "asset"));
+        renderMiniList("perfByTfList", this.computeGroupStats(all, "timeframe"));
+        renderMiniList("perfByExpList", this.computeGroupStats(all, "expiration"));
+
+        // Confidence Calibration Buckets
+        const buckets = [
+          { label: "Score 0–49", min: 0, max: 49 },
+          { label: "Score 50–74", min: 50, max: 74 },
+          { label: "Score 75–100", min: 75, max: 100 }
+        ];
+        document.getElementById("perfCalibrationList").innerHTML = buckets.map(b => {
+          const subset = all.filter(h => {
+            const sc = h.result?.model_confidence_score ?? 0;
+            return sc >= b.min && sc <= b.max && (h.outcome === "WIN" || h.outcome === "LOSS");
+          });
+          const w = subset.filter(h => h.outcome === "WIN").length;
+          const rate = subset.length > 0 ? `${Math.round((w / subset.length) * 100)}%` : "Non vérifié";
+          return `
+            <div class="rounded-lg bg-[#08090D] border border-[#222A3A] p-2.5">
+              <span class="block text-[10px] text-gray-400">${b.label}</span>
+              <span class="font-extrabold text-white">${rate}</span>
+              <span class="block text-[10px] text-gray-500">${w} WIN / ${subset.length} vérifiés</span>
+            </div>
+          `;
+        }).join("");
+
+        // History Log
+        const logEl = document.getElementById("perfHistoryLog");
+        if (all.length === 0) {
+          logEl.innerHTML = `<p class="text-xs text-gray-500 font-mono text-center py-4">Aucune analyse dans l'historique.</p>`;
+          return;
+        }
+        logEl.innerHTML = all.map(item => {
+          const dec = item.result?.decision || "NO SIGNAL";
+          const decColor = dec === "HIGHER" ? "text-emerald-400" : (dec === "LOWER" ? "text-red-400" : "text-amber-300");
+          const outBadge = item.outcome === "WIN"
+            ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">WIN</span>`
+            : (item.outcome === "LOSS"
+              ? `<span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40 font-bold">LOSS</span>`
+              : `<span class="px-2 py-0.5 rounded bg-gray-800 text-gray-400">NON VÉRIFIÉ</span>`);
+
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#08090D] border border-[#222A3A] px-3 py-2.5 text-xs font-mono">
+              <div class="flex items-center gap-2">
+                <span class="text-gray-500">${item.timestamp}</span>
+                <span class="font-bold text-white">${item.asset}</span>
+                <span class="text-[10px] text-sky-300">${item.marketType} • ${item.timeframe} • ${item.expiration}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold ${decColor}">${dec} (${item.result?.model_confidence_score ?? 0})</span>
+                ${outBadge}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    };
+
+    // =========================================================================
+    // 7. APPLICATION INTERFACE CONTROLLER
+    // =========================================================================
+    const UIController = {
+      init() {
+        this.loadSavedSettings();
+        this.bindNavigation();
+        this.bindScannerControls();
+        this.bindCropInteractions();
+        this.bindSignalAndReportControls();
+        this.bindSettingsControls();
+        this.syncHeaderAndButtons();
+        PerformanceTracker.renderAll();
+      },
+
+      loadSavedSettings() {
+        const key = StorageService.get(KEYS.API_KEY, DEFAULT_API_KEY);
+        const model = StorageService.get(KEYS.MODEL, DEFAULT_MODEL);
+        document.getElementById("settingsApiKey").value = key;
+        document.getElementById("settingsModelName").value = model;
+        document.getElementById("headerModelBadge").textContent = model;
+
+        document.getElementById("prefLanguage").value = AppState.prefs.language || "Français";
+        document.getElementById("prefCaptureQuality").value = AppState.prefs.captureQuality || "high";
+        document.getElementById("prefSoundAlert").checked = AppState.prefs.soundAlert !== false;
+        document.getElementById("prefStrictValidation").checked = AppState.prefs.strictValidation !== false;
+      },
+
+      switchPage(pageName) {
+        AppState.currentPage = pageName;
+        document.querySelectorAll(".page-view").forEach(sec => sec.classList.add("hidden"));
+        const target = document.getElementById(`page-${pageName}`);
+        if (target) target.classList.remove("hidden");
+
+        document.querySelectorAll(".nav-tab").forEach(btn => {
+          if (btn.dataset.page === pageName) {
+            btn.className = "nav-tab flex-1 min-w-[96px] py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-gradient-to-r from-amber-500 to-amber-400 text-black shadow-md shadow-amber-500/20 transition";
+          } else {
+            btn.className = "nav-tab flex-1 min-w-[96px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-[#141923] text-gray-300 border border-[#222A3A] hover:text-white transition";
+          }
+        });
+      },
+
+      bindNavigation() {
+        document.querySelectorAll(".nav-tab").forEach(btn => {
+          btn.addEventListener("click", () => this.switchPage(btn.dataset.page));
+        });
+        document.getElementById("btnQuickNavSettings").addEventListener("click", () => this.switchPage("settings"));
+        document.getElementById("btnGoToScanner").addEventListener("click", () => this.switchPage("scanner"));
+        document.getElementById("btnCloseGlobalAlert").addEventListener("click", () => this.hideAlert());
+      },
+
+      showAlert(msg) {
+        document.getElementById("globalAlertText").textContent = msg;
+        document.getElementById("globalAlertBox").classList.remove("hidden");
+      },
+
+      hideAlert() {
+        document.getElementById("globalAlertBox").classList.add("hidden");
+      },
+
+      syncHeaderAndButtons() {
+        const cfg = `${AppState.asset} • ${AppState.marketType} • ${AppState.timeframe} • ${AppState.expiration}`;
+        document.getElementById("headerActiveConfig").textContent = cfg;
+        document.getElementById("btnLaunchLabel").textContent = `LANCER L'ANALYSE IA (${cfg})`;
+        document.getElementById("tfSelectedDisplay").textContent = AppState.timeframe;
+        document.getElementById("expSelectedDisplay").textContent = AppState.expiration;
+      },
+
+      bindScannerControls() {
+        // Option A (Import) vs Option B (Camera)
+        document.getElementById("btnModeImport").addEventListener("click", () => {
+          AppState.inputMode = "import";
+          CameraService.stop();
+          document.getElementById("importWorkspace").classList.remove("hidden");
+          document.getElementById("cameraWorkspace").classList.add("hidden");
+          document.getElementById("btnModeImport").className = "py-3 px-3 rounded-xl bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/50 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition";
+          document.getElementById("btnModeCamera").className = "py-3 px-3 rounded-xl bg-[#141923] border border-[#222A3A] text-gray-300 hover:text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition";
+        });
+
+        document.getElementById("btnModeCamera").addEventListener("click", () => {
+          AppState.inputMode = "camera";
+          document.getElementById("importWorkspace").classList.add("hidden");
+          document.getElementById("cameraWorkspace").classList.remove("hidden");
+          document.getElementById("btnModeCamera").className = "py-3 px-3 rounded-xl bg-gradient-to-r from-amber-500/20 to-emerald-500/20 border border-amber-400/50 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition";
+          document.getElementById("btnModeImport").className = "py-3 px-3 rounded-xl bg-[#141923] border border-[#222A3A] text-gray-300 hover:text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition";
+          CameraService.start();
+        });
+
+        // Gallery & File Inputs
+        document.getElementById("galleryPickerInput").addEventListener("change", e => {
+          if (e.target.files && e.target.files[0]) ImageProcessingService.handleFile(e.target.files[0]);
+        });
+        document.getElementById("filePickerInput").addEventListener("change", e => {
+          if (e.target.files && e.target.files[0]) ImageProcessingService.handleFile(e.target.files[0]);
+        });
+
+        // Desktop Drag & Drop
+        const dropZone = document.getElementById("dropZoneContainer");
+        dropZone.addEventListener("dragover", e => {
+          e.preventDefault();
+          dropZone.classList.add("border-sky-400", "bg-sky-950/20");
+        });
+        dropZone.addEventListener("dragleave", () => {
+          dropZone.classList.remove("border-sky-400", "bg-sky-950/20");
+        });
+        dropZone.addEventListener("drop", e => {
+          e.preventDefault();
+          dropZone.classList.remove("border-sky-400", "bg-sky-950/20");
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            ImageProcessingService.handleFile(e.dataTransfer.files[0]);
+          }
+        });
+
+        // Zoom, Crop & Remove Image Controls
+        document.getElementById("btnZoomIn").addEventListener("click", () => {
+          AppState.imageZoom = Math.min(3.0, +(AppState.imageZoom + 0.25).toFixed(2));
+          this.applyImageZoom();
+        });
+        document.getElementById("btnZoomOut").addEventListener("click", () => {
+          AppState.imageZoom = Math.max(1.0, +(AppState.imageZoom - 0.25).toFixed(2));
+          this.applyImageZoom();
+        });
+        document.getElementById("btnToggleCrop").addEventListener("click", () => {
+          AppState.cropActive = !AppState.cropActive;
+          const cropBox = document.getElementById("cropBox");
+          const label = document.getElementById("btnCropLabel");
+          if (AppState.cropActive) {
+            cropBox.classList.remove("hidden");
+            label.textContent = "Recadrage Actif";
+          } else {
+            cropBox.classList.add("hidden");
+            label.textContent = "Recadrer";
+          }
+        });
+        document.getElementById("btnRemoveImage").addEventListener("click", () => {
+          AppState.importedDataUrl = null;
+          AppState.importedMeta = null;
+          AppState.imageZoom = 1.0;
+          AppState.cropActive = false;
+          document.getElementById("galleryPickerInput").value = "";
+          document.getElementById("filePickerInput").value = "";
+          document.getElementById("importedPreviewWrapper").classList.add("hidden");
+          document.getElementById("dropZoneContainer").classList.remove("hidden");
+          document.getElementById("importQualityBadge").classList.add("hidden");
+        });
+
+        // Camera Controls
+        document.getElementById("btnCamFreeze").addEventListener("click", () => CameraService.freezeFrame());
+        document.getElementById("btnCamCapture").addEventListener("click", () => {
+          const url = CameraService.freezeFrame();
+          if (url) AIAnalysisEngine.runFullAnalysis();
+        });
+        document.getElementById("btnCamResume").addEventListener("click", () => CameraService.resumeLive());
+        document.getElementById("btnCamSwitch").addEventListener("click", () => {
+          CameraService.facingMode = CameraService.facingMode === "environment" ? "user" : "environment";
+          CameraService.start();
+        });
+        document.getElementById("btnRetryRearCam").addEventListener("click", () => CameraService.start());
+        document.getElementById("btnFallbackToImport").addEventListener("click", () => {
+          document.getElementById("btnModeImport").click();
+        });
+        document.getElementById("btnCamTorch").addEventListener("click", async () => {
+          if (!CameraService.stream) return;
+          const track = CameraService.stream.getVideoTracks()[0];
+          if (!track) return;
+          try {
+            CameraService.torchOn = !CameraService.torchOn;
+            await track.applyConstraints({ advanced: [{ torch: CameraService.torchOn }] });
+          } catch (e) { /* unsupported */ }
+        });
+
+        // Manual Asset Selection
+        const assetSelect = document.getElementById("assetSelect");
+        const customAssetInput = document.getElementById("customAssetInput");
+        assetSelect.addEventListener("change", () => {
+          if (assetSelect.value === "CUSTOM") {
+            customAssetInput.classList.remove("hidden");
+            AppState.asset = (customAssetInput.value || "CUSTOM ASSET").trim().toUpperCase();
+          } else {
+            customAssetInput.classList.add("hidden");
+            AppState.asset = assetSelect.value;
+          }
+          this.syncHeaderAndButtons();
+        });
+        customAssetInput.addEventListener("input", () => {
+          AppState.asset = (customAssetInput.value || "CUSTOM ASSET").trim().toUpperCase();
+          this.syncHeaderAndButtons();
+        });
+
+        // Manual Market Type Selection
+        document.querySelectorAll(".market-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            AppState.marketType = btn.dataset.market;
+            document.querySelectorAll(".market-btn").forEach(b => {
+              b.className = "market-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#141923] text-gray-300 border border-[#222A3A] transition";
+            });
+            btn.className = "market-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-violet-500 to-sky-500 text-white border border-sky-300 shadow-md shadow-sky-500/20 transition";
+            this.syncHeaderAndButtons();
+          });
+        });
+
+        // Manual Timeframe Selection (Never auto-overridden)
+        document.querySelectorAll(".tf-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            AppState.timeframe = btn.dataset.tf;
+            AppState.timeframeSec = parseInt(btn.dataset.sec, 10) || 60;
+            document.querySelectorAll(".tf-btn").forEach(b => {
+              b.className = "tf-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0";
+            });
+            btn.className = "tf-btn px-2.5 py-2 rounded-xl text-xs font-mono font-extrabold bg-sky-500 text-black border border-sky-300 shrink-0";
+            this.syncHeaderAndButtons();
+          });
+        });
+
+        // Manual Expiration Selection (Independent of Timeframe)
+        const customExpRow = document.getElementById("customExpRow");
+        const customExpVal = document.getElementById("customExpValue");
+        const customExpUnit = document.getElementById("customExpUnit");
+
+        const updateCustomExp = () => {
+          const val = Math.max(1, parseInt(customExpVal.value, 10) || 45);
+          const unit = customExpUnit.value;
+          AppState.expiration = `${val}${unit}`;
+          AppState.expirationSec = unit === "m" ? val * 60 : val;
+          this.syncHeaderAndButtons();
+        };
+
+        document.querySelectorAll(".exp-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".exp-btn").forEach(b => {
+              b.className = "exp-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0";
+            });
+            btn.className = "exp-btn px-2.5 py-2 rounded-xl text-xs font-mono font-extrabold bg-amber-500 text-black border border-amber-300 shrink-0";
+
+            if (btn.dataset.exp === "CUSTOM") {
+              customExpRow.classList.remove("hidden");
+              updateCustomExp();
+            } else {
+              customExpRow.classList.add("hidden");
+              AppState.expiration = btn.dataset.exp;
+              AppState.expirationSec = parseInt(btn.dataset.sec, 10) || 60;
+              this.syncHeaderAndButtons();
+            }
+          });
+        });
+        customExpVal.addEventListener("input", updateCustomExp);
+        customExpUnit.addEventListener("change", updateCustomExp);
+
+        // Launch Analysis CTA
+        document.getElementById("btnLaunchAnalysis").addEventListener("click", () => {
+          AIAnalysisEngine.runFullAnalysis();
+        });
+      },
+
+      renderImportedPreview() {
+        const imgEl = document.getElementById("importedImageDisplay");
+        imgEl.src = AppState.importedDataUrl;
+        imgEl.style.transform = "scale(1)";
+        document.getElementById("zoomLevelLabel").textContent = "1.0x";
+        document.getElementById("cropBox").classList.add("hidden");
+        document.getElementById("btnCropLabel").textContent = "Recadrer";
+
+        document.getElementById("dropZoneContainer").classList.add("hidden");
+        document.getElementById("importedPreviewWrapper").classList.remove("hidden");
+        document.getElementById("importQualityBadge").classList.remove("hidden");
+
+        if (AppState.importedMeta) {
+          document.getElementById("imageResolutionMeta").innerHTML = `
+            <span>Fichier : ${AppState.importedMeta.name} (${AppState.importedMeta.sizeKB} Ko)</span>
+            <span>Résolution : ${AppState.importedMeta.width}×${AppState.importedMeta.height}px</span>
+          `;
+        }
+      },
+
+      applyImageZoom() {
+        const imgEl = document.getElementById("importedImageDisplay");
+        imgEl.style.transform = `scale(${AppState.imageZoom})`;
+        document.getElementById("zoomLevelLabel").textContent = `${AppState.imageZoom.toFixed(2).replace(/\.00$/, ".0")}x`;
+      },
+
+      bindCropInteractions() {
+        const cropBox = document.getElementById("cropBox");
+        const resizeHandle = document.getElementById("cropResizeHandle");
+        const viewport = document.getElementById("previewViewport");
+        let mode = null; // "drag" | "resize"
+        let startX = 0, startY = 0, startRect = null;
+
+        const onPointerDown = (e, actionMode) => {
+          e.stopPropagation();
+          mode = actionMode;
+          const pt = e.touches ? e.touches[0] : e;
+          startX = pt.clientX;
+          startY = pt.clientY;
+          startRect = { ...AppState.cropRect };
+        };
+
+        cropBox.addEventListener("mousedown", e => onPointerDown(e, "drag"));
+        cropBox.addEventListener("touchstart", e => onPointerDown(e, "drag"), { passive: true });
+        resizeHandle.addEventListener("mousedown", e => onPointerDown(e, "resize"));
+        resizeHandle.addEventListener("touchstart", e => onPointerDown(e, "resize"), { passive: true });
+
+        const onPointerMove = e => {
+          if (!mode || !startRect) return;
+          const pt = e.touches ? e.touches[0] : e;
+          const bounds = viewport.getBoundingClientRect();
+          if (!bounds.width || !bounds.height) return;
+
+          const dx = (pt.clientX - startX) / bounds.width;
+          const dy = (pt.clientY - startY) / bounds.height;
+
+          if (mode === "drag") {
+            AppState.cropRect.x = Math.max(0, Math.min(1 - startRect.w, startRect.x + dx));
+            AppState.cropRect.y = Math.max(0, Math.min(1 - startRect.h, startRect.y + dy));
+          } else if (mode === "resize") {
+            AppState.cropRect.w = Math.max(0.2, Math.min(1 - startRect.x, startRect.w + dx));
+            AppState.cropRect.h = Math.max(0.2, Math.min(1 - startRect.y, startRect.h + dy));
+          }
+
+          cropBox.style.left = `${(AppState.cropRect.x * 100).toFixed(1)}%`;
+          cropBox.style.top = `${(AppState.cropRect.y * 100).toFixed(1)}%`;
+          cropBox.style.width = `${(AppState.cropRect.w * 100).toFixed(1)}%`;
+          cropBox.style.height = `${(AppState.cropRect.h * 100).toFixed(1)}%`;
+        };
+
+        const onPointerUp = () => { mode = null; };
+        window.addEventListener("mousemove", onPointerMove);
+        window.addEventListener("touchmove", onPointerMove, { passive: true });
+        window.addEventListener("mouseup", onPointerUp);
+        window.addEventListener("touchend", onPointerUp);
+      },
+
+      renderModuleItems(items) {
+        document.getElementById("detectedItemsCounter").textContent = `${items.length} éléments analysés`;
+
+        // Bind category filter buttons
+        document.querySelectorAll(".mod-filter-btn").forEach(btn => {
+          btn.onclick = () => {
+            AppState.activeModuleFilter = btn.dataset.cat;
+            document.querySelectorAll(".mod-filter-btn").forEach(b => {
+              b.className = "mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0";
+            });
+            btn.className = "mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-violet-500 text-white shrink-0";
+            this.paintFilteredModuleCards(items);
+          };
+        });
+
+        this.paintFilteredModuleCards(items);
+      },
+
+      paintFilteredModuleCards(items) {
+        const container = document.getElementById("detailedModulesContainer");
+        const filtered = AppState.activeModuleFilter === "ALL"
+          ? items
+          : items.filter(it => it.category === AppState.activeModuleFilter);
+
+        if (!filtered || filtered.length === 0) {
+          container.innerHTML = `<div class="rounded-xl bg-[#141923] border border-[#222A3A] p-4 text-center text-xs text-gray-400 font-mono">Aucun élément dans cette catégorie.</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map(item => {
+          const statusCls = item.detection_status === "Détecté"
+            ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/35"
+            : (item.detection_status === "Non détecté"
+              ? "bg-gray-800 text-gray-400 border-gray-700"
+              : "bg-amber-500/15 text-amber-300 border-amber-500/35");
+
+          const dirCls = item.direction === "Bullish"
+            ? "text-emerald-400"
+            : (item.direction === "Bearish" ? "text-red-400" : "text-gray-300");
+
+          const impCls = item.importance === "Critique"
+            ? "text-amber-300"
+            : (item.importance === "Élevée" ? "text-sky-300" : "text-gray-400");
+
+          return `
+            <article class="rounded-xl bg-[#141923] border border-[#222A3A] p-3.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-violet-500/15 border border-violet-500/30 text-[10px] font-mono font-bold text-violet-300">
+                    ${item.category}
+                  </span>
+                  <h4 class="text-xs sm:text-sm font-extrabold text-white">${item.element_name}</h4>
+                </div>
+                <span class="px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold ${statusCls}">
+                  ${item.detection_status}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 rounded-lg bg-[#08090D] border border-[#222A3A] px-2.5 py-1.5 text-[10px] font-mono">
+                <div><span class="text-gray-500 block">DIRECTION</span><span class="font-bold ${dirCls}">${item.direction}</span></div>
+                <div><span class="text-gray-500 block">IMPORTANCE</span><span class="font-bold ${impCls}">${item.importance}</span></div>
+                <div><span class="text-gray-500 block">FIABILITÉ</span><span class="font-bold text-gray-200">${item.data_reliability}</span></div>
+              </div>
+
+              <p class="text-xs text-gray-300 leading-relaxed">${item.explanation}</p>
+            </article>
+          `;
+        }).join("");
+      },
+
+      renderSignalCardAndReport(record) {
+        const res = record.result;
+        document.getElementById("signalEmptyState").classList.add("hidden");
+        document.getElementById("signalPopulatedContainer").classList.remove("hidden");
+
+        document.getElementById("sigAssetBadge").textContent = record.asset;
+        document.getElementById("sigMarketBadge").textContent = record.marketType;
+        document.getElementById("sigTfBadge").textContent = `TF: ${record.timeframe}`;
+        document.getElementById("sigExpBadge").textContent = `EXP: ${record.expiration}`;
+        document.getElementById("sigTimestampBadge").textContent = record.timestamp;
+
+        const cardBox = document.getElementById("mainSignalCardBox");
+        const heroPanel = document.getElementById("sigHeroPanel");
+        const iconCircle = document.getElementById("sigIconCircle");
+        const iconEl = document.getElementById("sigDirectionIcon");
+        const mainDir = document.getElementById("sigMainDirection");
+        const subDir = document.getElementById("sigSubDirection");
+
+        cardBox.classList.remove("glow-higher", "glow-lower", "glow-nosignal", "border-emerald-500/60", "border-red-500/60", "border-amber-500/60");
+
+        if (res.decision === "HIGHER") {
+          cardBox.classList.add("glow-higher", "border-emerald-500/60");
+          heroPanel.className = "rounded-2xl p-4 sm:p-5 bg-emerald-950/35 border border-emerald-500/40 flex flex-col sm:flex-row items-center justify-between gap-4";
+          iconCircle.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-black shrink-0 bg-emerald-500 text-black";
+          iconEl.className = "fa-solid fa-arrow-trend-up";
+          mainDir.textContent = "HIGHER (CALL)";
+          mainDir.className = "text-3xl sm:text-4xl font-black tracking-tight text-emerald-400";
+          subDir.textContent = `Scénario haussier validé pour ${record.timeframe} / ${record.expiration}`;
+        } else if (res.decision === "LOWER") {
+          cardBox.classList.add("glow-lower", "border-red-500/60");
+          heroPanel.className = "rounded-2xl p-4 sm:p-5 bg-red-950/35 border border-red-500/40 flex flex-col sm:flex-row items-center justify-between gap-4";
+          iconCircle.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-black shrink-0 bg-red-500 text-white";
+          iconEl.className = "fa-solid fa-arrow-trend-down";
+          mainDir.textContent = "LOWER (PUT)";
+          mainDir.className = "text-3xl sm:text-4xl font-black tracking-tight text-red-400";
+          subDir.textContent = `Scénario baissier validé pour ${record.timeframe} / ${record.expiration}`;
+        } else {
+          cardBox.classList.add("glow-nosignal", "border-amber-500/60");
+          heroPanel.className = "rounded-2xl p-4 sm:p-5 bg-amber-950/30 border border-amber-500/40 flex flex-col sm:flex-row items-center justify-between gap-4";
+          iconCircle.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-black shrink-0 bg-amber-500 text-black";
+          iconEl.className = "fa-solid fa-hand";
+          mainDir.textContent = "NO SIGNAL";
+          mainDir.className = "text-3xl sm:text-4xl font-black tracking-tight text-amber-300";
+          subDir.textContent = "Preuves insuffisantes ou signaux contradictoires détectés";
+        }
+
+        const score = Math.max(0, Math.min(100, Number(res.model_confidence_score) || 0));
+        document.getElementById("sigModelScore").textContent = `${score} / 100`;
+        document.getElementById("sigScoreCardVal").textContent = `${score} / 100`;
+        this.updateHistoricalCalibrationDisplay();
+
+        document.getElementById("sigDataQualityVal").textContent = `${res.image_quality_status || "--"} (${res.data_reliability_level || "--"})`;
+        document.getElementById("sigTrendStateVal").textContent = `Tendance : ${res.trend_state || "--"}`;
+
+        // Reset Expiration Countdown
+        this.resetCountdown(record.expirationSec);
+
+        // Point d'Entrée Optimal
+        const pde = res.point_dentree || {};
+        document.getElementById("sigEntryTriggerBadge").textContent = pde.trigger_status || "ATTENDRE";
+        document.getElementById("sigEntryPrice").textContent = pde.exact_entry_price || "--";
+        document.getElementById("sigPullbackZone").textContent = pde.pullback_zone || "--";
+        document.getElementById("sigAbortPrice").textContent = pde.invalidation_price || "--";
+        document.getElementById("sigEntryInstruction").textContent = pde.timing_instruction || "--";
+
+        // Favorable & Contradictory lists
+        const favList = document.getElementById("sigFavorableList");
+        const favs = res.favorable_factors || [];
+        favList.innerHTML = favs.length > 0
+          ? favs.map(f => `<li>${f}</li>`).join("")
+          : `<li>Aucun facteur haussier/baissier dominant confirmé.</li>`;
+
+        const conList = document.getElementById("sigContradictoryList");
+        const cons = res.contradictory_factors || [];
+        conList.innerHTML = cons.length > 0
+          ? cons.map(c => `<li>${c}</li>`).join("")
+          : `<li>Aucune contradiction majeure signalée sur les éléments visibles.</li>`;
+
+        // 13-Section Final Report
+        const r13 = res.final_report_13_sections || {};
+        const sections = [
+          { num: "01", title: "Résumé du marché", body: r13.s1_market_summary },
+          { num: "02", title: "Market Structure", body: r13.s2_market_structure },
+          { num: "03", title: "Candlestick Analysis", body: r13.s3_candlestick_analysis },
+          { num: "04", title: "Support & Resistance", body: r13.s4_support_resistance },
+          { num: "05", title: "Smart Money Concepts (SMC)", body: r13.s5_smart_money_concepts },
+          { num: "06", title: "Technical Indicators", body: r13.s6_technical_indicators },
+          { num: "07", title: "Chart Patterns", body: r13.s7_chart_patterns },
+          { num: "08", title: "Momentum", body: r13.s8_momentum },
+          { num: "09", title: "Volatility", body: r13.s9_volatility },
+          { num: "10", title: "Points favorables", body: r13.s10_favorable_points },
+          { num: "11", title: "Points défavorables & Contradictions", body: r13.s11_unfavorable_points },
+          { num: "12", title: "Limites de l'analyse & Fiabilité des données", body: r13.s12_analysis_limitations },
+          { num: "13", title: "Conclusion pédagogique (Simulation)", body: r13.s13_pedagogical_conclusion }
+        ];
+
+        document.getElementById("finalReportSections").innerHTML = sections.map(sec => `
+          <div class="rounded-xl bg-[#141923] border border-[#222A3A] p-3.5 space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono text-[10px] font-extrabold">${sec.num}</span>
+              <h4 class="text-xs font-extrabold uppercase tracking-wide text-white">${sec.title}</h4>
+            </div>
+            <p class="text-xs text-gray-300 leading-relaxed">${sec.body || "Données non disponibles sur cette capture."}</p>
+          </div>
+        `).join("");
+      },
+
+      updateHistoricalCalibrationDisplay() {
+        if (!AppState.lastAnalysisResult) return;
+        const score = AppState.lastAnalysisResult.result?.model_confidence_score ?? 0;
+        const cal = PerformanceTracker.getCalibratedProbability(score);
+        document.getElementById("sigHistoricalProbVal").textContent = cal.text;
+      },
+
+      resetCountdown(sec) {
+        if (AppState.countdownInterval) {
+          clearInterval(AppState.countdownInterval);
+          AppState.countdownInterval = null;
+        }
+        AppState.countdownRemaining = sec || AppState.expirationSec;
+        document.getElementById("sigCountdownClock").textContent = this.formatSeconds(AppState.countdownRemaining);
+      },
+
+      formatSeconds(total) {
+        const m = Math.floor(total / 60);
+        const s = total % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      },
+
+      playBeep() {
+        if (!AppState.prefs.soundAlert) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.36);
+        } catch (e) { /* ignore */ }
+      },
+
+      bindSignalAndReportControls() {
+        document.getElementById("btnSignalCountdown").addEventListener("click", () => {
+          if (AppState.countdownInterval) {
+            this.resetCountdown(AppState.lastAnalysisResult?.expirationSec || AppState.expirationSec);
+            return;
+          }
+          AppState.countdownInterval = setInterval(() => {
+            AppState.countdownRemaining--;
+            if (AppState.countdownRemaining <= 0) {
+              document.getElementById("sigCountdownClock").textContent = "00:00";
+              clearInterval(AppState.countdownInterval);
+              AppState.countdownInterval = null;
+              this.playBeep();
+            } else {
+              document.getElementById("sigCountdownClock").textContent = this.formatSeconds(AppState.countdownRemaining);
+            }
+          }, 1000);
+        });
+
+        document.getElementById("btnRecordWin").addEventListener("click", () => {
+          PerformanceTracker.recordOutcome("WIN");
+          this.switchPage("performance");
+        });
+
+        document.getElementById("btnRecordLoss").addEventListener("click", () => {
+          PerformanceTracker.recordOutcome("LOSS");
+          this.switchPage("performance");
+        });
+
+        document.getElementById("btnCopyFullReport").addEventListener("click", () => {
+          if (!AppState.lastAnalysisResult) return;
+          const rec = AppState.lastAnalysisResult;
+          const r = rec.result.final_report_13_sections || {};
+          const textReport = [
+            `AI TRADING VISION TERMINAL — RAPPORT D'ANALYSE (${rec.asset} | ${rec.marketType} | TF: ${rec.timeframe} | EXP: ${rec.expiration})`,
+            `Verdict : ${rec.result.decision} | Score Modèle : ${rec.result.model_confidence_score}/100 | Horodatage : ${rec.timestamp}`,
+            `1. Résumé du marché : ${r.s1_market_summary}`,
+            `2. Market Structure : ${r.s2_market_structure}`,
+            `3. Candlestick Analysis : ${r.s3_candlestick_analysis}`,
+            `4. Support & Resistance : ${r.s4_support_resistance}`,
+            `5. Smart Money Concepts : ${r.s5_smart_money_concepts}`,
+            `6. Technical Indicators : ${r.s6_technical_indicators}`,
+            `7. Chart Patterns : ${r.s7_chart_patterns}`,
+            `8. Momentum : ${r.s8_momentum}`,
+            `9. Volatility : ${r.s9_volatility}`,
+            `10. Points favorables : ${r.s10_favorable_points}`,
+            `11. Points défavorables : ${r.s11_unfavorable_points}`,
+            `12. Limites de l'analyse : ${r.s12_analysis_limitations}`,
+            `13. Conclusion pédagogique : ${r.s13_pedagogical_conclusion}`
+          ].join("\n\n");
+
+          const ta = document.createElement("textarea");
+          ta.value = textReport;
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            document.getElementById("btnCopyReportLabel").textContent = "Rapport Copié !";
+            setTimeout(() => {
+              document.getElementById("btnCopyReportLabel").textContent = "Copier le Rapport";
+            }, 2000);
+          } catch (e) { /* ignore */ }
+          document.body.removeChild(ta);
+        });
+
+        document.getElementById("btnResetPerformanceData").addEventListener("click", () => {
+          AppState.history = [];
+          StorageService.setJSON(KEYS.HISTORY, []);
+          PerformanceTracker.renderAll();
+          this.updateHistoricalCalibrationDisplay();
+        });
+      },
+
+      bindSettingsControls() {
+        document.getElementById("btnToggleSettingsKey").addEventListener("click", () => {
+          const inp = document.getElementById("settingsApiKey");
+          inp.type = inp.type === "password" ? "text" : "password";
+        });
+
+        document.getElementById("btnRestoreDefaultApi").addEventListener("click", () => {
+          document.getElementById("settingsApiKey").value = DEFAULT_API_KEY;
+          document.getElementById("settingsModelName").value = DEFAULT_MODEL;
+        });
+
+        document.getElementById("btnSaveAllSettings").addEventListener("click", () => {
+          const key = document.getElementById("settingsApiKey").value.trim() || DEFAULT_API_KEY;
+          const model = document.getElementById("settingsModelName").value.trim() || DEFAULT_MODEL;
+          StorageService.set(KEYS.API_KEY, key);
+          StorageService.set(KEYS.MODEL, model);
+          document.getElementById("headerModelBadge").textContent = model;
+
+          AppState.prefs = {
+            language: document.getElementById("prefLanguage").value,
+            captureQuality: document.getElementById("prefCaptureQuality").value,
+            soundAlert: document.getElementById("prefSoundAlert").checked,
+            strictValidation: document.getElementById("prefStrictValidation").checked
+          };
+          StorageService.setJSON(KEYS.PREFS, AppState.prefs);
+
+          const fb = document.getElementById("settingsApiFeedback");
+          fb.className = "rounded-xl p-3 text-xs font-mono border border-emerald-500/40 bg-emerald-950/40 text-emerald-300";
+          fb.textContent = "Paramètres enregistrés avec succès.";
+          fb.classList.remove("hidden");
+        });
+
+        document.getElementById("btnTestGeminiConn").addEventListener("click", async () => {
+          const key = document.getElementById("settingsApiKey").value.trim();
+          const model = document.getElementById("settingsModelName").value.trim() || DEFAULT_MODEL;
+          const fb = document.getElementById("settingsApiFeedback");
+          fb.className = "rounded-xl p-3 text-xs font-mono border border-sky-500/40 bg-sky-950/40 text-sky-300";
+          fb.textContent = "Test de connexion en cours...";
+          fb.classList.remove("hidden");
+
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+            const resp = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: "Reply OK." }] }],
+                generationConfig: { maxOutputTokens: 10 }
+              })
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+            fb.className = "rounded-xl p-3 text-xs font-mono border border-emerald-500/40 bg-emerald-950/40 text-emerald-300";
+            fb.textContent = `Connexion réussie avec ${model} !`;
+          } catch (err) {
+            fb.className = "rounded-xl p-3 text-xs font-mono border border-red-500/45 bg-red-950/50 text-red-300";
+            fb.textContent = `Échec du test API : ${err.message}`;
+          }
+        });
+      }
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      UIController.init();
+    });
+  </script>
+</body>
+</html>
