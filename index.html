@@ -488,10 +488,20 @@
         <div class="space-y-1.5">
           <div class="flex justify-between text-xs font-mono">
             <span id="pipelineCurrentStepLabel" class="text-sky-300">Prêt pour l'analyse d'un graphique</span>
-            <span id="pipelinePercentLabel" class="text-amber-300 font-bold">0%</span>
+            <div class="flex items-center gap-2">
+              <span id="pipelineElapsedLabel" class="text-gray-400">0.0s</span>
+              <span id="pipelinePercentLabel" class="text-amber-300 font-bold">0%</span>
+            </div>
           </div>
           <div class="w-full h-3 rounded-full bg-[#08090D] border border-[#222A3A] overflow-hidden">
-            <div id="pipelineProgressBar" class="h-full bg-gradient-to-r from-sky-500 via-violet-500 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+            <div id="pipelineProgressBar" class="h-full bg-gradient-to-r from-sky-500 via-violet-500 to-emerald-400 transition-all duration-200" style="width: 0%;"></div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span id="pipelineSpeedHint" class="text-[10px] font-mono text-gray-500">Optimisation 1280px • Timeout 25s</span>
+            <button id="btnCancelAnalysis" type="button"
+              class="hidden px-3 py-1 rounded-lg bg-red-950/70 hover:bg-red-900 border border-red-500/40 text-red-200 font-mono text-[11px] font-bold transition">
+              <i class="fa-solid fa-stop mr-1"></i> Annuler l'analyse
+            </button>
           </div>
         </div>
 
@@ -943,8 +953,8 @@
             <div>
               <label for="prefCaptureQuality" class="block text-[11px] text-gray-400 mb-1">Qualité d'optimisation image</label>
               <select id="prefCaptureQuality" class="w-full bg-[#08090D] border border-[#222A3A] rounded-xl px-3 py-2 text-xs text-white outline-none">
-                <option value="high">Haute précision (1600px • JPEG 92%)</option>
-                <option value="balanced">Équilibrée (1280px • JPEG 85%)</option>
+                <option value="fast">Ultra-Rapide (1280px • JPEG 82%)</option>
+                <option value="high">Haute précision (1440px • JPEG 86%)</option>
               </select>
             </div>
           </div>
@@ -1051,7 +1061,7 @@
       history: StorageService.getJSON(KEYS.HISTORY, []),
       prefs: StorageService.getJSON(KEYS.PREFS, {
         language: "Français",
-        captureQuality: "high",
+        captureQuality: "fast",
         soundAlert: true,
         strictValidation: true
       })
@@ -1196,9 +1206,9 @@
       },
 
       async prepareOptimizedBase64() {
-        const qualityCfg = AppState.prefs.captureQuality === "balanced"
-          ? { maxDim: 1280, jpegQ: 0.85 }
-          : { maxDim: 1600, jpegQ: 0.92 };
+        const qualityCfg = AppState.prefs.captureQuality === "high"
+          ? { maxDim: 1440, jpegQ: 0.86 }
+          : { maxDim: 1280, jpegQ: 0.82 };
 
         let sourceDataUrl = null;
 
@@ -1438,6 +1448,34 @@ Vérifie :
     // =========================================================================
     const AIAnalysisEngine = {
       isRunning: false,
+      activeController: null,
+      elapsedTimer: null,
+      startTimeMs: 0,
+      TIMEOUT_MS: 25000,
+
+      startElapsedClock() {
+        this.stopElapsedClock();
+        this.startTimeMs = performance.now();
+        const el = document.getElementById("pipelineElapsedLabel");
+        el.textContent = "0.0s";
+        this.elapsedTimer = setInterval(() => {
+          const sec = ((performance.now() - this.startTimeMs) / 1000).toFixed(1);
+          el.textContent = `${sec}s`;
+        }, 100);
+      },
+
+      stopElapsedClock() {
+        if (this.elapsedTimer) {
+          clearInterval(this.elapsedTimer);
+          this.elapsedTimer = null;
+        }
+      },
+
+      cancelRunningAnalysis() {
+        if (this.activeController) {
+          this.activeController.abort();
+        }
+      },
 
       setStepState(stepNum, state, detailText) {
         const card = document.querySelector(`.step-card[data-step="${stepNum}"]`);
@@ -1497,30 +1535,37 @@ Vérifie :
 
         // Switch immediately to AI Analysis view so user sees real pipeline execution
         this.isRunning = true;
+        this.activeController = new AbortController();
+        const timeoutId = setTimeout(() => {
+          if (this.activeController) this.activeController.abort("TIMEOUT_25S");
+        }, this.TIMEOUT_MS);
+
         document.getElementById("btnLaunchAnalysis").disabled = true;
+        document.getElementById("btnCancelAnalysis").classList.remove("hidden");
         UIController.switchPage("analysis");
+        this.startElapsedClock();
 
         for (let i = 1; i <= 8; i++) this.setStepState(i, "idle");
 
         try {
-          // Step 1: Image Recognition & Optimization
-          this.setStepState(1, "running", "Optimisation et contrôle de résolution de l'image...");
-          this.updateProgress(12, "Étape 1/8 : Image Recognition", "ANALYSE EN COURS");
+          // Step 1: Image Recognition & Fast Compression
+          this.setStepState(1, "running", "Compression rapide de l'image...");
+          this.updateProgress(15, "Étape 1/8 : Préparation image rapide", "RAPIDE");
           const optimized = await ImageProcessingService.prepareOptimizedBase64();
-          this.setStepState(1, "done", `Image optimisée (${optimized.width}x${optimized.height}px JPEG)`);
+          this.setStepState(1, "done", `Prête (${optimized.width}×${optimized.height}px)`);
 
           // Step 2: Chart Detection
-          this.setStepState(2, "running", "Isolation de la zone graphique et cadrage...");
-          this.updateProgress(24, "Étape 2/8 : Chart Detection", "ANALYSE EN COURS");
+          this.setStepState(2, "running", "Cadrage de la zone graphique...");
+          this.updateProgress(28, "Étape 2/8 : Chart Detection", "ANALYSE");
+          this.setStepState(2, "done", AppState.cropActive ? "Zone recadrée appliquée" : "Zone graphique ciblée");
 
-          // Steps 3-7: Mark Vision & Technical Engine processing while awaiting Gemini Vision API
-          this.setStepState(2, "done", AppState.cropActive ? "Zone recadrée manuellement appliquée" : "Détection automatique zone graphique");
-          this.setStepState(3, "running", "Extraction des chandeliers japonais et mèches...");
-          this.setStepState(4, "running", "Lecture OCR des prix, de l'actif et des axes...");
-          this.setStepState(5, "running", "Inspection RSI, MACD, EMA, BB, Stoch, Alligator...");
-          this.setStepState(6, "running", "Analyse Structure (HH/HL/LH/LL, BOS, CHoCH) & SMC...");
-          this.setStepState(7, "running", "Détection figures chartistes, momentum & volatilité...");
-          this.updateProgress(58, `Transmission à ${modelName} (12 modules)...`, "VISION API");
+          // Steps 3-7 active while streaming from Gemini Vision API
+          this.setStepState(3, "running", "Lecture chandeliers & mèches...");
+          this.setStepState(4, "running", "OCR prix, actif & axes...");
+          this.setStepState(5, "running", "RSI, MACD, EMA, BB, Alligator...");
+          this.setStepState(6, "running", "Structure (HH/HL/LH/LL, BOS, CHoCH) & SMC...");
+          this.setStepState(7, "running", "Figures, momentum & volatilité...");
+          this.updateProgress(55, `Requête Vision rapide (${modelName})...`, "EN COURS");
 
           const prompts = TechnicalAnalysisEngine.buildPrompts();
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1528,6 +1573,7 @@ Vérifie :
           const response = await fetch(endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
+            signal: this.activeController.signal,
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: prompts.systemInstruction }] },
               contents: [{
@@ -1542,7 +1588,8 @@ Vérifie :
                 ]
               }],
               generationConfig: {
-                temperature: 0.12,
+                temperature: 0.1,
+                maxOutputTokens: 3200,
                 responseMimeType: "application/json",
                 responseSchema: TechnicalAnalysisEngine.RESPONSE_SCHEMA
               }
@@ -1559,19 +1606,19 @@ Vérifie :
             throw new Error("Réponse vide renvoyée par le modèle Gemini.");
           }
 
+          this.updateProgress(82, "Traitement JSON & validation des 12 modules...", "PARSING");
           const parsed = this.parseJsonSafely(rawText);
 
           // Populate Step 3..8 real outcomes from parsed analysis
-          this.setStepState(3, "done", `Tendance détectée : ${parsed.trend_state || "Analysée"}`);
-          this.setStepState(4, "done", `OCR : ${parsed.ocr_detected_asset || AppState.asset} | Prix : ${parsed.ocr_visible_prices || "Lus"}`);
+          this.setStepState(3, "done", `Tendance : ${parsed.trend_state || "Analysée"}`);
+          this.setStepState(4, "done", `OCR : ${parsed.ocr_detected_asset || AppState.asset} | ${parsed.ocr_visible_prices || "OK"}`);
           this.setStepState(5, "done", "Indicateurs visibles vs absents vérifiés");
-          this.setStepState(6, "done", "Structure de marché et zones SMC cartographiées");
-          this.setStepState(7, "done", "Figures, momentum et volatilité évalués");
+          this.setStepState(6, "done", "Structure & SMC analysés");
+          this.setStepState(7, "done", "Patterns, momentum & volatilité évalués");
 
-          this.setStepState(8, "running", "Validation multi-facteurs et contrôle des contradictions...");
-          this.updateProgress(92, "Étape 8/8 : Signal Validation", "VALIDATION");
+          this.setStepState(8, "running", "Validation multi-facteurs...");
+          this.updateProgress(95, "Étape 8/8 : Signal Validation", "VALIDATION");
 
-          // Enforce strict validation if user enabled strict mode and contradictions outweigh favorable factors
           if (
             AppState.prefs.strictValidation &&
             Array.isArray(parsed.contradictory_factors) &&
@@ -1583,8 +1630,9 @@ Vérifie :
             parsed.point_dentree.trigger_status = "NE PAS ENTRER";
           }
 
-          this.setStepState(8, "done", `Verdict validé : ${parsed.decision} (Score ${parsed.model_confidence_score}/100)`);
-          this.updateProgress(100, "Analyse en 12 modules terminée avec succès", "TERMINÉ");
+          const durationSec = ((performance.now() - this.startTimeMs) / 1000).toFixed(1);
+          this.setStepState(8, "done", `Verdict : ${parsed.decision} (${durationSec}s)`);
+          this.updateProgress(100, `Terminé en ${durationSec}s — Ouverture de Signal Card...`, "TERMINÉ");
 
           const record = {
             id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -1595,7 +1643,7 @@ Vérifie :
             timeframe: AppState.timeframe,
             expiration: AppState.expiration,
             expirationSec: AppState.expirationSec,
-            outcome: "PENDING", // "PENDING" | "WIN" | "LOSS"
+            outcome: "PENDING",
             result: parsed
           };
 
@@ -1608,24 +1656,33 @@ Vérifie :
           UIController.renderSignalCardAndReport(record);
           PerformanceTracker.renderAll();
 
-          // Navigate smoothly to Signal Card after brief visual confirmation of step 8 completion
-          setTimeout(() => {
-            UIController.switchPage("signal");
-          }, 550);
+          // Fast transition to Signal Card so the user immediately sees the signal
+          UIController.switchPage("signal");
 
         } catch (err) {
           console.error("AIAnalysisEngine Error:", err);
-          this.updateProgress(0, `Échec : ${err.message}`, "ERREUR");
+          const isAbort = err.name === "AbortError" || this.activeController?.signal?.reason === "TIMEOUT_25S";
+          const friendlyMsg = this.activeController?.signal?.reason === "TIMEOUT_25S"
+            ? "Délai dépassé (25s). Réessayez avec une image recadrée ou vérifiez votre connexion."
+            : (isAbort ? "Analyse annulée par l'utilisateur." : `Erreur Moteur d'Analyse (${modelName}) : ${err.message}`);
+
+          this.updateProgress(0, friendlyMsg, isAbort ? "ANNULÉ" : "ERREUR");
           for (let i = 1; i <= 8; i++) {
             const card = document.querySelector(`.step-card[data-step="${i}"]`);
             if (card && card.querySelector(".step-state").textContent === "En cours...") {
-              this.setStepState(i, "error", err.message);
+              this.setStepState(i, "error", friendlyMsg);
             }
           }
-          UIController.showAlert(`Erreur Moteur d'Analyse (${modelName}) : ${err.message}`);
+          if (!isAbort) {
+            UIController.showAlert(friendlyMsg);
+          }
         } finally {
+          clearTimeout(timeoutId);
+          this.stopElapsedClock();
+          this.activeController = null;
           this.isRunning = false;
           document.getElementById("btnLaunchAnalysis").disabled = false;
+          document.getElementById("btnCancelAnalysis").classList.add("hidden");
         }
       },
 
@@ -2034,372 +2091,8 @@ Vérifie :
         document.getElementById("btnLaunchAnalysis").addEventListener("click", () => {
           AIAnalysisEngine.runFullAnalysis();
         });
-      },
-
-      renderImportedPreview() {
-        const imgEl = document.getElementById("importedImageDisplay");
-        imgEl.src = AppState.importedDataUrl;
-        imgEl.style.transform = "scale(1)";
-        document.getElementById("zoomLevelLabel").textContent = "1.0x";
-        document.getElementById("cropBox").classList.add("hidden");
-        document.getElementById("btnCropLabel").textContent = "Recadrer";
-
-        document.getElementById("dropZoneContainer").classList.add("hidden");
-        document.getElementById("importedPreviewWrapper").classList.remove("hidden");
-        document.getElementById("importQualityBadge").classList.remove("hidden");
-
-        if (AppState.importedMeta) {
-          document.getElementById("imageResolutionMeta").innerHTML = `
-            <span>Fichier : ${AppState.importedMeta.name} (${AppState.importedMeta.sizeKB} Ko)</span>
-            <span>Résolution : ${AppState.importedMeta.width}×${AppState.importedMeta.height}px</span>
-          `;
-        }
-      },
-
-      applyImageZoom() {
-        const imgEl = document.getElementById("importedImageDisplay");
-        imgEl.style.transform = `scale(${AppState.imageZoom})`;
-        document.getElementById("zoomLevelLabel").textContent = `${AppState.imageZoom.toFixed(2).replace(/\.00$/, ".0")}x`;
-      },
-
-      bindCropInteractions() {
-        const cropBox = document.getElementById("cropBox");
-        const resizeHandle = document.getElementById("cropResizeHandle");
-        const viewport = document.getElementById("previewViewport");
-        let mode = null; // "drag" | "resize"
-        let startX = 0, startY = 0, startRect = null;
-
-        const onPointerDown = (e, actionMode) => {
-          e.stopPropagation();
-          mode = actionMode;
-          const pt = e.touches ? e.touches[0] : e;
-          startX = pt.clientX;
-          startY = pt.clientY;
-          startRect = { ...AppState.cropRect };
-        };
-
-        cropBox.addEventListener("mousedown", e => onPointerDown(e, "drag"));
-        cropBox.addEventListener("touchstart", e => onPointerDown(e, "drag"), { passive: true });
-        resizeHandle.addEventListener("mousedown", e => onPointerDown(e, "resize"));
-        resizeHandle.addEventListener("touchstart", e => onPointerDown(e, "resize"), { passive: true });
-
-        const onPointerMove = e => {
-          if (!mode || !startRect) return;
-          const pt = e.touches ? e.touches[0] : e;
-          const bounds = viewport.getBoundingClientRect();
-          if (!bounds.width || !bounds.height) return;
-
-          const dx = (pt.clientX - startX) / bounds.width;
-          const dy = (pt.clientY - startY) / bounds.height;
-
-          if (mode === "drag") {
-            AppState.cropRect.x = Math.max(0, Math.min(1 - startRect.w, startRect.x + dx));
-            AppState.cropRect.y = Math.max(0, Math.min(1 - startRect.h, startRect.y + dy));
-          } else if (mode === "resize") {
-            AppState.cropRect.w = Math.max(0.2, Math.min(1 - startRect.x, startRect.w + dx));
-            AppState.cropRect.h = Math.max(0.2, Math.min(1 - startRect.y, startRect.h + dy));
-          }
-
-          cropBox.style.left = `${(AppState.cropRect.x * 100).toFixed(1)}%`;
-          cropBox.style.top = `${(AppState.cropRect.y * 100).toFixed(1)}%`;
-          cropBox.style.width = `${(AppState.cropRect.w * 100).toFixed(1)}%`;
-          cropBox.style.height = `${(AppState.cropRect.h * 100).toFixed(1)}%`;
-        };
-
-        const onPointerUp = () => { mode = null; };
-        window.addEventListener("mousemove", onPointerMove);
-        window.addEventListener("touchmove", onPointerMove, { passive: true });
-        window.addEventListener("mouseup", onPointerUp);
-        window.addEventListener("touchend", onPointerUp);
-      },
-
-      renderModuleItems(items) {
-        document.getElementById("detectedItemsCounter").textContent = `${items.length} éléments analysés`;
-
-        // Bind category filter buttons
-        document.querySelectorAll(".mod-filter-btn").forEach(btn => {
-          btn.onclick = () => {
-            AppState.activeModuleFilter = btn.dataset.cat;
-            document.querySelectorAll(".mod-filter-btn").forEach(b => {
-              b.className = "mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#141923] text-gray-300 border border-[#222A3A] shrink-0";
-            });
-            btn.className = "mod-filter-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-violet-500 text-white shrink-0";
-            this.paintFilteredModuleCards(items);
-          };
-        });
-
-        this.paintFilteredModuleCards(items);
-      },
-
-      paintFilteredModuleCards(items) {
-        const container = document.getElementById("detailedModulesContainer");
-        const filtered = AppState.activeModuleFilter === "ALL"
-          ? items
-          : items.filter(it => it.category === AppState.activeModuleFilter);
-
-        if (!filtered || filtered.length === 0) {
-          container.innerHTML = `<div class="rounded-xl bg-[#141923] border border-[#222A3A] p-4 text-center text-xs text-gray-400 font-mono">Aucun élément dans cette catégorie.</div>`;
-          return;
-        }
-
-        container.innerHTML = filtered.map(item => {
-          const statusCls = item.detection_status === "Détecté"
-            ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/35"
-            : (item.detection_status === "Non détecté"
-              ? "bg-gray-800 text-gray-400 border-gray-700"
-              : "bg-amber-500/15 text-amber-300 border-amber-500/35");
-
-          const dirCls = item.direction === "Bullish"
-            ? "text-emerald-400"
-            : (item.direction === "Bearish" ? "text-red-400" : "text-gray-300");
-
-          const impCls = item.importance === "Critique"
-            ? "text-amber-300"
-            : (item.importance === "Élevée" ? "text-sky-300" : "text-gray-400");
-
-          return `
-            <article class="rounded-xl bg-[#141923] border border-[#222A3A] p-3.5 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded bg-violet-500/15 border border-violet-500/30 text-[10px] font-mono font-bold text-violet-300">
-                    ${item.category}
-                  </span>
-                  <h4 class="text-xs sm:text-sm font-extrabold text-white">${item.element_name}</h4>
-                </div>
-                <span class="px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold ${statusCls}">
-                  ${item.detection_status}
-                </span>
-              </div>
-
-              <div class="grid grid-cols-3 gap-2 rounded-lg bg-[#08090D] border border-[#222A3A] px-2.5 py-1.5 text-[10px] font-mono">
-                <div><span class="text-gray-500 block">DIRECTION</span><span class="font-bold ${dirCls}">${item.direction}</span></div>
-                <div><span class="text-gray-500 block">IMPORTANCE</span><span class="font-bold ${impCls}">${item.importance}</span></div>
-                <div><span class="text-gray-500 block">FIABILITÉ</span><span class="font-bold text-gray-200">${item.data_reliability}</span></div>
-              </div>
-
-              <p class="text-xs text-gray-300 leading-relaxed">${item.explanation}</p>
-            </article>
-          `;
-        }).join("");
-      },
-
-      renderSignalCardAndReport(record) {
-        const res = record.result;
-        document.getElementById("signalEmptyState").classList.add("hidden");
-        document.getElementById("signalPopulatedContainer").classList.remove("hidden");
-
-        document.getElementById("sigAssetBadge").textContent = record.asset;
-        document.getElementById("sigMarketBadge").textContent = record.marketType;
-        document.getElementById("sigTfBadge").textContent = `TF: ${record.timeframe}`;
-        document.getElementById("sigExpBadge").textContent = `EXP: ${record.expiration}`;
-        document.getElementById("sigTimestampBadge").textContent = record.timestamp;
-
-        const cardBox = document.getElementById("mainSignalCardBox");
-        const heroPanel = document.getElementById("sigHeroPanel");
-        const iconCircle = document.getElementById("sigIconCircle");
-        const iconEl = document.getElementById("sigDirectionIcon");
-        const mainDir = document.getElementById("sigMainDirection");
-        const subDir = document.getElementById("sigSubDirection");
-
-        cardBox.classList.remove("glow-higher", "glow-lower", "glow-nosignal", "border-emerald-500/60", "border-red-500/60", "border-amber-500/60");
-
-        if (res.decision === "HIGHER") {
-          cardBox.classList.add("glow-higher", "border-emerald-500/60");
-          heroPanel.className = "rounded-2xl p-4 sm:p-5 bg-emerald-950/35 border border-emerald-500/40 flex flex-col sm:flex-row items-center justify-between gap-4";
-          iconCircle.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-black shrink-0 bg-emerald-500 text-black";
-          iconEl.className = "fa-solid fa-arrow-trend-up";
-          mainDir.textContent = "HIGHER (CALL)";
-          mainDir.className = "text-3xl sm:text-4xl font-black tracking-tight text-emerald-400";
-          subDir.textContent = `Scénario haussier validé pour ${record.timeframe} / ${record.expiration}`;
-        } else if (res.decision === "LOWER") {
-          cardBox.classList.add("glow-lower", "border-red-500/60");
-          heroPanel.className = "rounded-2xl p-4 sm:p-5 bg-red-950/35 border border-red-500/40 flex flex-col sm:flex-row items-center justify-between gap-4";
-          iconCircle.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-black shrink-0 bg-red-500 text-white";
-          iconEl.className = "fa-solid fa-arrow-trend-down";
-          mainDir.textContent = "LOWER (PUT)";
-          mainDir.className = "text-3xl sm:text-4xl font-black tracking-tight text-red-400";
-          subDir.textContent = `Scénario baissier validé pour ${record.timeframe} / ${record.expiration}`;
-        } else {
-          cardBox.classList.add("glow-nosignal", "border-amber-500/60");
-          heroPanel.className = "rounded-2xl p-4 sm:p-5 bg-amber-950/30 border border-amber-500/40 flex flex-col sm:flex-row items-center justify-between gap-4";
-          iconCircle.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-black shrink-0 bg-amber-500 text-black";
-          iconEl.className = "fa-solid fa-hand";
-          mainDir.textContent = "NO SIGNAL";
-          mainDir.className = "text-3xl sm:text-4xl font-black tracking-tight text-amber-300";
-          subDir.textContent = "Preuves insuffisantes ou signaux contradictoires détectés";
-        }
-
-        const score = Math.max(0, Math.min(100, Number(res.model_confidence_score) || 0));
-        document.getElementById("sigModelScore").textContent = `${score} / 100`;
-        document.getElementById("sigScoreCardVal").textContent = `${score} / 100`;
-        this.updateHistoricalCalibrationDisplay();
-
-        document.getElementById("sigDataQualityVal").textContent = `${res.image_quality_status || "--"} (${res.data_reliability_level || "--"})`;
-        document.getElementById("sigTrendStateVal").textContent = `Tendance : ${res.trend_state || "--"}`;
-
-        // Reset Expiration Countdown
-        this.resetCountdown(record.expirationSec);
-
-        // Point d'Entrée Optimal
-        const pde = res.point_dentree || {};
-        document.getElementById("sigEntryTriggerBadge").textContent = pde.trigger_status || "ATTENDRE";
-        document.getElementById("sigEntryPrice").textContent = pde.exact_entry_price || "--";
-        document.getElementById("sigPullbackZone").textContent = pde.pullback_zone || "--";
-        document.getElementById("sigAbortPrice").textContent = pde.invalidation_price || "--";
-        document.getElementById("sigEntryInstruction").textContent = pde.timing_instruction || "--";
-
-        // Favorable & Contradictory lists
-        const favList = document.getElementById("sigFavorableList");
-        const favs = res.favorable_factors || [];
-        favList.innerHTML = favs.length > 0
-          ? favs.map(f => `<li>${f}</li>`).join("")
-          : `<li>Aucun facteur haussier/baissier dominant confirmé.</li>`;
-
-        const conList = document.getElementById("sigContradictoryList");
-        const cons = res.contradictory_factors || [];
-        conList.innerHTML = cons.length > 0
-          ? cons.map(c => `<li>${c}</li>`).join("")
-          : `<li>Aucune contradiction majeure signalée sur les éléments visibles.</li>`;
-
-        // 13-Section Final Report
-        const r13 = res.final_report_13_sections || {};
-        const sections = [
-          { num: "01", title: "Résumé du marché", body: r13.s1_market_summary },
-          { num: "02", title: "Market Structure", body: r13.s2_market_structure },
-          { num: "03", title: "Candlestick Analysis", body: r13.s3_candlestick_analysis },
-          { num: "04", title: "Support & Resistance", body: r13.s4_support_resistance },
-          { num: "05", title: "Smart Money Concepts (SMC)", body: r13.s5_smart_money_concepts },
-          { num: "06", title: "Technical Indicators", body: r13.s6_technical_indicators },
-          { num: "07", title: "Chart Patterns", body: r13.s7_chart_patterns },
-          { num: "08", title: "Momentum", body: r13.s8_momentum },
-          { num: "09", title: "Volatility", body: r13.s9_volatility },
-          { num: "10", title: "Points favorables", body: r13.s10_favorable_points },
-          { num: "11", title: "Points défavorables & Contradictions", body: r13.s11_unfavorable_points },
-          { num: "12", title: "Limites de l'analyse & Fiabilité des données", body: r13.s12_analysis_limitations },
-          { num: "13", title: "Conclusion pédagogique (Simulation)", body: r13.s13_pedagogical_conclusion }
-        ];
-
-        document.getElementById("finalReportSections").innerHTML = sections.map(sec => `
-          <div class="rounded-xl bg-[#141923] border border-[#222A3A] p-3.5 space-y-1">
-            <div class="flex items-center gap-2">
-              <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono text-[10px] font-extrabold">${sec.num}</span>
-              <h4 class="text-xs font-extrabold uppercase tracking-wide text-white">${sec.title}</h4>
-            </div>
-            <p class="text-xs text-gray-300 leading-relaxed">${sec.body || "Données non disponibles sur cette capture."}</p>
-          </div>
-        `).join("");
-      },
-
-      updateHistoricalCalibrationDisplay() {
-        if (!AppState.lastAnalysisResult) return;
-        const score = AppState.lastAnalysisResult.result?.model_confidence_score ?? 0;
-        const cal = PerformanceTracker.getCalibratedProbability(score);
-        document.getElementById("sigHistoricalProbVal").textContent = cal.text;
-      },
-
-      resetCountdown(sec) {
-        if (AppState.countdownInterval) {
-          clearInterval(AppState.countdownInterval);
-          AppState.countdownInterval = null;
-        }
-        AppState.countdownRemaining = sec || AppState.expirationSec;
-        document.getElementById("sigCountdownClock").textContent = this.formatSeconds(AppState.countdownRemaining);
-      },
-
-      formatSeconds(total) {
-        const m = Math.floor(total / 60);
-        const s = total % 60;
-        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-      },
-
-      playBeep() {
-        if (!AppState.prefs.soundAlert) return;
-        try {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          const ctx = new Ctx();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.frequency.setValueAtTime(880, ctx.currentTime);
-          gain.gain.setValueAtTime(0.15, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.36);
-        } catch (e) { /* ignore */ }
-      },
-
-      bindSignalAndReportControls() {
-        document.getElementById("btnSignalCountdown").addEventListener("click", () => {
-          if (AppState.countdownInterval) {
-            this.resetCountdown(AppState.lastAnalysisResult?.expirationSec || AppState.expirationSec);
-            return;
-          }
-          AppState.countdownInterval = setInterval(() => {
-            AppState.countdownRemaining--;
-            if (AppState.countdownRemaining <= 0) {
-              document.getElementById("sigCountdownClock").textContent = "00:00";
-              clearInterval(AppState.countdownInterval);
-              AppState.countdownInterval = null;
-              this.playBeep();
-            } else {
-              document.getElementById("sigCountdownClock").textContent = this.formatSeconds(AppState.countdownRemaining);
-            }
-          }, 1000);
-        });
-
-        document.getElementById("btnRecordWin").addEventListener("click", () => {
-          PerformanceTracker.recordOutcome("WIN");
-          this.switchPage("performance");
-        });
-
-        document.getElementById("btnRecordLoss").addEventListener("click", () => {
-          PerformanceTracker.recordOutcome("LOSS");
-          this.switchPage("performance");
-        });
-
-        document.getElementById("btnCopyFullReport").addEventListener("click", () => {
-          if (!AppState.lastAnalysisResult) return;
-          const rec = AppState.lastAnalysisResult;
-          const r = rec.result.final_report_13_sections || {};
-          const textReport = [
-            `AI TRADING VISION TERMINAL — RAPPORT D'ANALYSE (${rec.asset} | ${rec.marketType} | TF: ${rec.timeframe} | EXP: ${rec.expiration})`,
-            `Verdict : ${rec.result.decision} | Score Modèle : ${rec.result.model_confidence_score}/100 | Horodatage : ${rec.timestamp}`,
-            `1. Résumé du marché : ${r.s1_market_summary}`,
-            `2. Market Structure : ${r.s2_market_structure}`,
-            `3. Candlestick Analysis : ${r.s3_candlestick_analysis}`,
-            `4. Support & Resistance : ${r.s4_support_resistance}`,
-            `5. Smart Money Concepts : ${r.s5_smart_money_concepts}`,
-            `6. Technical Indicators : ${r.s6_technical_indicators}`,
-            `7. Chart Patterns : ${r.s7_chart_patterns}`,
-            `8. Momentum : ${r.s8_momentum}`,
-            `9. Volatility : ${r.s9_volatility}`,
-            `10. Points favorables : ${r.s10_favorable_points}`,
-            `11. Points défavorables : ${r.s11_unfavorable_points}`,
-            `12. Limites de l'analyse : ${r.s12_analysis_limitations}`,
-            `13. Conclusion pédagogique : ${r.s13_pedagogical_conclusion}`
-          ].join("\n\n");
-
-          const ta = document.createElement("textarea");
-          ta.value = textReport;
-          document.body.appendChild(ta);
-          ta.select();
-          try {
-            document.execCommand("copy");
-            document.getElementById("btnCopyReportLabel").textContent = "Rapport Copié !";
-            setTimeout(() => {
-              document.getElementById("btnCopyReportLabel").textContent = "Copier le Rapport";
-            }, 2000);
-          } catch (e) { /* ignore */ }
-          document.body.removeChild(ta);
-        });
-
-        document.getElementById("btnResetPerformanceData").addEventListener("click", () => {
-          AppState.history = [];
-          StorageService.setJSON(KEYS.HISTORY, []);
-          PerformanceTracker.renderAll();
-          this.updateHistoricalCalibrationDisplay();
+        document.getElementById("btnCancelAnalysis").addEventListener("click", () => {
+          AIAnalysisEngine.cancelRunningAnalysis();
         });
       },
 
