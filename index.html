@@ -1,15 +1,13 @@
 <!DOCTYPE html>
-<html lang="ht" class="dark">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pocket Signal Pro Web App</title>
-  <!-- Tailwind CSS -->
+  <title>Pocket Signal Pro</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -20,27 +18,24 @@
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            obsidian: '#0B0F17',
-            card: '#131A26',
-            cardBorder: '#1E293B',
-            surface: '#192231',
-            neonLime: '#C8F53B',
-            goldAccent: '#FACC15',
-            emeraldSignal: '#10B981',
-            crimsonSignal: '#EF4444',
-          }
-        }
-      }
+            voidbg: '#06070B',
+            panel: '#0E1118',
+            panel2: '#141923',
+            electric: '#3B82F6',
+            violetglow: '#8B5CF6',
+            goldrim: '#EAB308',
+          },
+        },
+      },
     };
   </script>
   <style>
-    /* Custom scrollbar & mobile polish */
     body {
-      background-color: #070A10;
-      color: #F1F5F9;
+      background-color: #06070B;
+      color: #F8FAFC;
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
+      overflow-x: hidden;
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -49,1812 +44,1878 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    .glow-buy {
-      box-shadow: 0 0 28px rgba(16, 185, 129, 0.22), inset 0 0 18px rgba(16, 185, 129, 0.08);
-      border-color: rgba(16, 185, 129, 0.65);
+    .card-frame {
+      background: linear-gradient(180deg, rgba(20, 25, 35, 0.96) 0%, rgba(12, 15, 22, 0.98) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
     }
-    .glow-sell {
-      box-shadow: 0 0 28px rgba(239, 68, 68, 0.24), inset 0 0 18px rgba(239, 68, 68, 0.08);
-      border-color: rgba(239, 68, 68, 0.7);
+    .card-gold-accent {
+      box-shadow: 0 0 24px rgba(234, 179, 8, 0.08), inset 0 1px 0 rgba(250, 204, 21, 0.14);
+      border-color: rgba(234, 179, 8, 0.28);
     }
-    .glow-neutral {
-      box-shadow: 0 0 24px rgba(200, 245, 59, 0.08);
-      border-color: rgba(200, 245, 59, 0.28);
-    }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
-    .animate-pulse-dot {
-      animation: pulseDot 1.6s infinite ease-in-out;
+    .card-violet-accent {
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.12), inset 0 1px 0 rgba(167, 139, 250, 0.16);
+      border-color: rgba(139, 92, 246, 0.32);
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center bg-[#06090F] text-slate-100 selection:bg-neonLime selection:text-black">
+<body class="min-h-screen bg-voidbg text-slate-100 flex justify-center">
+  <!-- App Shell: Responsive mobile-first iPhone width up to clean desktop card -->
+  <div class="w-full max-w-[440px] sm:max-w-[540px] md:max-w-[680px] min-h-screen bg-panel border-x border-slate-800/80 flex flex-col justify-between relative shadow-2xl">
 
-  <!-- Main Mobile-First Container (iPhone Pro Max proportions on desktop, full width on mobile) -->
-  <div class="w-full max-w-[440px] min-h-screen bg-obsidian border-x border-slate-800/80 flex flex-col relative shadow-2xl">
-
-    <!-- Top App Header -->
-    <header class="sticky top-0 z-30 bg-[#0D131E]/95 backdrop-blur-md border-b border-slate-800/90 px-3.5 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <!-- Custom SVG Brand Emblem -->
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500/20 via-indigo-500/20 to-neonLime/20 border border-blue-400/30 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5 text-neonLime" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 7h4v4" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-[13.5px] font-bold tracking-tight text-white truncate">Pocket Signal Pro Web App</h1>
-          <div class="flex items-center gap-1.5 mt-0.5">
-            <span id="headerStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse-dot"></span>
-            <span id="headerStatusText" class="text-[10.5px] font-medium text-amber-300 truncate">WebSocket: Standby (Ready)</span>
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-30 bg-[#0A0D14]/95 backdrop-blur-md border-b border-slate-800/90 px-3.5 py-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-electric/25 via-violetglow/25 to-goldrim/20 border border-goldrim/40 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-yellow-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7h5v5" />
+            </svg>
           </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">Pocket Signal Pro</h1>
+            <div class="mt-0.5 flex items-center gap-1.5">
+              <span id="headerStatusBadge" class="inline-flex items-center gap-1.5 text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700/80 truncate">
+                <span id="headerStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span id="headerStatusText">Disconnected</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-right shrink-0">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Real Balance</div>
+          <div id="headerBalanceText" class="font-mono text-sm font-bold text-yellow-300 mt-0.5">--</div>
         </div>
       </div>
 
-      <!-- Balance & Account Mode -->
-      <div class="flex items-center gap-2 shrink-0">
-        <div class="text-right">
-          <div class="text-[9.5px] text-slate-400 uppercase tracking-wider leading-none">Balance</div>
-          <div class="flex items-center justify-end gap-1 mt-0.5">
-            <span id="headerBalance" class="font-mono text-xs font-bold text-white">$0.00</span>
-            <span id="headerAccountBadge" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30 uppercase">DEMO</span>
-          </div>
-        </div>
-        <button id="quickMenuBtn" aria-label="Settings" class="p-2 rounded-lg bg-slate-800/70 hover:bg-slate-700/70 text-slate-300 border border-slate-700/60 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-          </svg>
-        </button>
+      <!-- Live Feedback Status Banner -->
+      <div id="liveStatusBanner" class="mt-2 px-2.5 py-1.5 rounded-xl bg-electric/10 border border-electric/30 text-[11px] text-blue-200 flex items-center justify-between gap-2">
+        <span id="liveStatusBannerText" class="truncate">Ready. Configure Settings, import real OHLC CSV/JSON, or scan a chart image.</span>
+        <button id="bannerDismissBtn" type="button" class="text-blue-300 hover:text-white font-bold px-1 shrink-0" aria-label="Dismiss status">&times;</button>
       </div>
     </header>
 
-    <!-- Non-intrusive Toast / Message Banner (Replaces alert) -->
-    <div id="toastBanner" class="hidden mx-3 mt-2.5 px-3 py-2 rounded-xl text-xs font-medium border flex items-center justify-between gap-2 transition-all">
-      <span id="toastText"></span>
-      <button onclick="hideToast()" class="text-slate-400 hover:text-white font-bold px-1">&times;</button>
-    </div>
+    <!-- Scrollable Main Content -->
+    <main class="flex-1 overflow-y-auto px-3 sm:px-4 pt-3 pb-24 space-y-3.5 no-scrollbar">
 
-    <!-- Main Scrollable Content Area -->
-    <main class="flex-1 overflow-y-auto px-3 pt-3 pb-24 space-y-3 no-scrollbar">
-
-      <!-- ==================== TAB 1: SIGNALS (MAIN DASHBOARD) ==================== -->
-      <section id="tab-signals" class="space-y-3">
-
-        <!-- 1. LIVE SCANNER & WEBSOCKET STREAM -->
-        <div class="bg-card border border-cardBorder rounded-2xl p-3 shadow-lg">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">1. LIVE SCANNER &amp; WEBSOCKET STREAM</span>
-            <div class="flex items-center gap-1.5">
-              <select id="assetSelectMain" class="bg-surface text-white text-[11px] font-semibold px-2 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-neonLime">
-                <option value="EURUSD_otc">EUR/USD OTC</option>
-                <option value="GBPUSD_otc">GBP/USD OTC</option>
-                <option value="AUDCAD_otc">AUD/CAD OTC</option>
-                <option value="USDJPY_otc">USD/JPY OTC</option>
-                <option value="EURGBP_otc">EUR/GBP OTC</option>
-                <option value="NZDUSD_otc">NZD/USD OTC</option>
-                <option value="USDCAD_otc">USD/CAD OTC</option>
-              </select>
-              <select id="tfSelectMain" class="bg-surface text-neonLime text-[11px] font-mono font-bold px-1.5 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-neonLime">
-                <option value="15">15s</option>
-                <option value="30">30s</option>
-                <option value="60" selected>1m</option>
-                <option value="300">5m</option>
-              </select>
+      <!-- ==================== TAB 1: CHART ==================== -->
+      <section id="tabPanel-chart" class="space-y-3.5">
+        <!-- Real Chart Viewer Card -->
+        <div class="card-frame card-gold-accent rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-yellow-300">Real Market Chart &amp; Capture</h2>
+              <p id="chartSourceSummary" class="text-[11px] text-slate-400 mt-0.5">Source: None loaded yet (0 real candles)</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="chartAssetBadge" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-electric/15 text-blue-300 border border-electric/35">EURUSD_otc</span>
+              <span id="chartTfBadge" class="font-mono text-xs font-bold px-2 py-1 rounded-lg bg-violetglow/15 text-purple-300 border border-violetglow/35">60s</span>
             </div>
           </div>
 
-          <div class="grid grid-cols-12 gap-2.5 items-stretch">
-            <!-- Mini Live Candlestick Canvas -->
-            <div class="col-span-7 bg-[#0A0E17] border border-slate-800 rounded-xl p-1.5 flex flex-col justify-between relative overflow-hidden">
-              <div class="flex items-center justify-between px-1 mb-1">
-                <span id="miniChartPairLabel" class="text-[10px] font-bold text-slate-300">EUR/USD OTC</span>
-                <span id="miniChartCandleCount" class="text-[9.5px] font-mono text-slate-400">0 candles</span>
-              </div>
-              <div class="w-full h-[112px] relative">
-                <canvas id="miniCandleCanvas" class="w-full h-full block rounded-lg"></canvas>
-                <div id="miniChartEmptyOverlay" class="absolute inset-0 flex flex-col items-center justify-center text-center p-2 bg-[#0A0E17]/85">
-                  <span class="text-[10px] text-slate-400 leading-tight">Tann flux WebSocket reyèl oswa enpòte done / foto grafik</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Live Stream Telemetry -->
-            <div class="col-span-5 flex flex-col justify-between space-y-1.5 text-[10.5px]">
-              <div class="bg-surface/80 border border-slate-800 rounded-xl p-2">
-                <div class="text-slate-400 text-[9.5px]">Real-time Chart</div>
-                <div class="flex items-center gap-1 mt-0.5 font-mono font-bold text-emerald-400 text-xs">
-                  <span>&#8599;</span>
-                  <span id="livePriceDisplay">--.-----</span>
-                </div>
-              </div>
-
-              <div class="bg-surface/80 border border-slate-800 rounded-xl p-2">
-                <div class="text-slate-400 text-[9.5px]">Live Ticker Stream:</div>
-                <div id="wsEndpointShort" class="font-mono text-[9.5px] text-sky-400 truncate mt-0.5">wss://api-eu.po.market/</div>
-                <div id="wsFrameCounter" class="font-mono text-[9px] text-slate-400 truncate mt-0.5">&gt;_ 0 WebSocket frames</div>
-              </div>
-
-              <div class="bg-surface/80 border border-slate-800 rounded-xl p-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-slate-400 text-[9.5px]">Win Rate:</span>
-                  <span id="miniAccuracyDisplay" class="font-mono font-bold text-emerald-400">0.0%</span>
-                </div>
-                <div id="assetPayoutLabel" class="text-[9.5px] text-slate-300 truncate mt-0.5">Asset: EUR/USD OTC (--%)</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Real Data Input Actions (No Simulation: Real WS, Real Chart Photo/Vision, or Real CSV Import) -->
-          <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-1.5">
-            <button onclick="switchTab('settings')" class="flex-1 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10.5px] font-semibold text-sky-300 border border-slate-700/80 flex items-center justify-center gap-1 transition">
-              <span>&#9889;</span> Konekte WS
+          <!-- Chart Mode Switcher (Candles vs Scanned Chart Image) -->
+          <div class="grid grid-cols-2 gap-2 bg-voidbg/90 p-1 rounded-xl border border-slate-800">
+            <button id="viewModeCandlesBtn" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-bold bg-electric text-white transition">
+              OHLC Candles
             </button>
-            <label class="flex-1 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10.5px] font-semibold text-neonLime border border-slate-700/80 flex items-center justify-center gap-1 cursor-pointer transition">
-              <span>&#128247;</span> Scan Grafik
-              <input id="chartImageInput" type="file" accept="image/*" capture="environment" class="hidden" />
-            </label>
-            <button onclick="openCsvModal()" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10.5px] font-semibold text-slate-300 border border-slate-700/80 transition" title="Enpòte OHLC / CSV">
-              CSV
+            <button id="viewModeImageBtn" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+              Chart Image
             </button>
           </div>
 
-          <!-- Preview thumbnail if user uploaded/scanned a real chart screenshot -->
-          <div id="scannedImagePreviewBox" class="hidden mt-2 p-2 rounded-xl bg-slate-900/90 border border-neonLime/40 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <img id="scannedImageThumb" src="" alt="Chart" class="w-12 h-9 object-cover rounded-lg border border-slate-700 shrink-0" />
-              <div class="min-w-0">
-                <div class="text-[10.5px] font-semibold text-neonLime truncate">Imaj Grafik Pare pou Gemini Vision</div>
-                <div id="scannedImageMeta" class="text-[9.5px] text-slate-400 truncate">Peze "NEW SIGNAL" pou analize l</div>
-              </div>
-            </div>
-            <button onclick="clearScannedImage()" class="text-xs text-slate-400 hover:text-red-400 px-1.5 py-1">&times;</button>
-          </div>
-        </div>
-
-        <!-- 2. AI SIGNAL GENERATOR -->
-        <div class="bg-card border border-emerald-500/35 rounded-2xl p-3 shadow-lg">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">2. AI SIGNAL GENERATOR</span>
-            <span id="signalSourceBadge" class="text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Gemini 3.1 Flash Lite</span>
-          </div>
-
-          <!-- Inner Glowing Signal Box -->
-          <div id="signalCardBox" class="rounded-2xl border bg-gradient-to-b from-[#17202F] to-[#111722] p-3.5 text-center transition-all duration-300 glow-neutral">
-            <div id="signalHeadline" class="text-xl font-extrabold tracking-tight text-white">
-              READY TO ANALYZE
-            </div>
-            <div id="signalSubMeta" class="text-[11px] text-slate-300 mt-1 font-medium">
-              Duration: -- | Expiry: --:--:--
-            </div>
-            <div id="signalConfidenceLine" class="text-[11px] text-slate-400 mt-0.5">
-              Confidence: --% (Awaiting real WebSocket data or chart image)
-            </div>
-
-            <!-- Big Directional Arrow -->
-            <div id="signalArrowBox" class="my-2.5 flex items-center justify-center">
-              <div class="w-11 h-11 rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-400 text-2xl font-bold">
-                &#8597;
-              </div>
-            </div>
-
-            <!-- Strike Price -->
-            <div class="text-xs font-extrabold tracking-wide text-white uppercase">
-              STRIKE PRICE: <span id="signalStrikePrice" class="font-mono text-neonLime">--.-----</span>
-            </div>
-
-            <!-- Technical Indicators Summary -->
-            <div id="signalIndicatorsText" class="text-[10.5px] text-slate-300 mt-1.5 leading-relaxed px-1">
-              Indicators: RSI(14): -- | EMA(9/21): -- | MACD: --
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="grid grid-cols-2 gap-2.5 mt-3.5">
-              <button id="copySignalBtn" onclick="copyCurrentSignal()" class="py-2.5 px-3 rounded-xl bg-emeraldSignal hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs tracking-wide uppercase shadow-lg shadow-emerald-950/50 transition">
-                COPY SIGNAL
-              </button>
-              <button id="generateSignalBtn" onclick="generateRealAISignal()" class="py-2.5 px-3 rounded-xl bg-goldAccent hover:bg-yellow-300 active:scale-[0.98] text-slate-950 font-extrabold text-xs tracking-wide uppercase shadow-lg shadow-yellow-950/50 transition flex items-center justify-center gap-1.5">
-                <span id="genBtnSpinner" class="hidden w-3.5 h-3.5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin"></span>
-                <span id="genBtnText">NEW SIGNAL</span>
-              </button>
+          <!-- Candles Canvas Container -->
+          <div id="candleChartContainer" class="w-full h-[230px] sm:h-[260px] bg-voidbg rounded-xl border border-slate-800/90 relative overflow-hidden">
+            <canvas id="realCandlesCanvas" class="w-full h-full block"></canvas>
+            <div id="candleEmptyOverlay" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-voidbg/90">
+              <p class="text-xs font-bold text-slate-200">No Real Candles Loaded</p>
+              <p class="text-[11px] text-slate-400 mt-1 max-w-[300px]">
+                No simulated data is used. Import a real CSV/JSON OHLC file, connect a live Bridge/WS stream in Settings, or upload/capture a chart image.
+              </p>
             </div>
           </div>
 
-          <!-- Footer Status Line inside Card 2 -->
-          <div class="mt-2 text-center text-[10.5px] text-slate-400">
-            Active Pair: <span id="nextUpPreviewText" class="text-slate-200 font-semibold">EUR/USD OTC — Real-time AI Mode</span>
-          </div>
-        </div>
-
-        <!-- 3. LIVE TELEGRAM SYNC -->
-        <div class="bg-card border border-cardBorder rounded-2xl p-3 shadow-lg">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">3. LIVE TELEGRAM SYNC</span>
-            <span id="tgStatusPill" class="text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Not Configured</span>
-          </div>
-          <div class="text-[10.5px] text-slate-400 mb-2">Telegram Channel Feed Integration</div>
-
-          <div class="bg-[#0B101B] border border-slate-800 rounded-xl px-3 py-2 font-mono text-[10.5px] text-slate-200 truncate">
-            <span id="telegramPreviewMsg">[READY] Konfigire Bot Token &amp; Chat ID nan onglet Bot / Telegram</span>
+          <!-- Uploaded/Captured Chart Image Preview Container -->
+          <div id="chartImageContainer" class="hidden w-full min-h-[230px] bg-voidbg rounded-xl border border-slate-800/90 p-3 flex flex-col items-center justify-center text-center">
+            <img id="chartPreviewImg" src="" alt="Uploaded chart preview" class="hidden max-h-[220px] w-auto max-w-full rounded-lg border border-slate-700 object-contain" />
+            <div id="chartImageEmptyState" class="py-6">
+              <p class="text-xs font-bold text-slate-200">No Chart Image Selected</p>
+              <p class="text-[11px] text-slate-400 mt-1">Use Take Photo / Camera or Upload Chart Image below.</p>
+            </div>
           </div>
 
-          <div class="flex items-center justify-between mt-2.5 pt-1">
-            <span class="text-xs font-semibold text-slate-200">Auto-Post to Telegram Bot</span>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input id="autoPostTelegramToggle" type="checkbox" class="sr-only peer" />
-              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emeraldSignal"></div>
+          <!-- Chart Camera, Upload & Gemini Vision Analysis Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <label for="cameraCaptureInput" class="py-2.5 px-3 rounded-xl bg-panel2 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer transition">
+              <span>Camera Capture</span>
             </label>
+            <input id="cameraCaptureInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+            <label for="chartFileInput" class="py-2.5 px-3 rounded-xl bg-panel2 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer transition">
+              <span>Upload Chart</span>
+            </label>
+            <input id="chartFileInput" type="file" accept="image/*" class="hidden" />
+
+            <button id="analyzeChartGeminiBtn" type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-violetglow to-electric hover:opacity-95 text-white text-xs font-extrabold tracking-wide transition">
+              Analyze Chart with Gemini
+            </button>
           </div>
         </div>
 
-        <!-- 4. METRICS & LIVE HISTORY -->
-        <div class="bg-card border border-cardBorder rounded-2xl p-3 shadow-lg">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">4. METRICS &amp; LIVE HISTORY</span>
-            <button onclick="clearHistory()" class="text-[10px] text-slate-400 hover:text-red-400 transition">Efase</button>
+        <!-- Real Technical Indicators Card (RSI 14, EMA 9/21, MACD) -->
+        <div class="card-frame rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-300">Computed Indicators (Real Close Prices)</h3>
+            <span id="indicatorCandleCount" class="font-mono text-[10.5px] text-slate-400">0 closes</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-voidbg/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[10px] uppercase text-slate-400 font-semibold">RSI (14)</div>
+              <div id="realRsiValue" class="font-mono text-sm font-bold text-white mt-0.5">N/A</div>
+              <div id="realRsiHint" class="text-[10px] text-slate-400 mt-0.5">Need 15+ candles</div>
+            </div>
+            <div class="bg-voidbg/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[10px] uppercase text-slate-400 font-semibold">EMA (9 / 21)</div>
+              <div id="realEmaValue" class="font-mono text-xs font-bold text-white mt-0.5">N/A</div>
+              <div id="realEmaHint" class="text-[10px] text-slate-400 mt-0.5">Need 21+ candles</div>
+            </div>
+            <div class="bg-voidbg/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[10px] uppercase text-slate-400 font-semibold">MACD (12,26,9)</div>
+              <div id="realMacdValue" class="font-mono text-xs font-bold text-white mt-0.5">N/A</div>
+              <div id="realMacdHint" class="text-[10px] text-slate-400 mt-0.5">Need 26+ candles</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real CSV / JSON OHLC Importer Card -->
+        <div class="card-frame rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-purple-300">Real CSV / JSON OHLC Importer</h3>
+              <p class="text-[11px] text-slate-400">Format: <span class="font-mono text-slate-300">timestamp,open,high,low,close</span> or JSON array</p>
+            </div>
+            <button id="openOhlcModalBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-panel2 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-yellow-300 transition shrink-0">
+              Expand Editor
+            </button>
+          </div>
+
+          <textarea id="ohlcQuickTextarea" rows="3" placeholder="Paste real OHLC rows here (timestamp,open,high,low,close)..." class="w-full bg-voidbg border border-slate-800 rounded-xl p-2.5 font-mono text-[11px] text-slate-200 focus:outline-none focus:border-electric"></textarea>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="ohlcFileInput" class="py-2 px-3 rounded-xl bg-panel2 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer transition">
+              Choose CSV / JSON File
+            </label>
+            <input id="ohlcFileInput" type="file" accept=".csv,.json,.txt" class="hidden" />
+
+            <button id="loadRealOhlcBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-electric hover:bg-blue-500 text-white text-xs font-extrabold transition">
+              Load Real OHLC Data
+            </button>
+
+            <button id="clearRealCandlesBtn" type="button" class="py-2 px-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 text-xs font-bold transition">
+              Clear Candles
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SIGNALS ==================== -->
+      <section id="tabPanel-signals" class="hidden space-y-3.5">
+        <!-- Main AI Signal Card -->
+        <div class="card-frame card-violet-accent rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-purple-300">Gemini AI Signal Engine</span>
+            <span id="signalModelPill" class="font-mono text-[10.5px] px-2.5 py-0.5 rounded-full bg-violetglow/20 text-purple-200 border border-violetglow/40">gemini-3.1-flash-lite</span>
+          </div>
+
+          <div id="signalResultPanel" class="rounded-2xl bg-voidbg/95 border border-slate-800 p-4 text-center space-y-1.5">
+            <div id="signalActionHeadline" class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-200">
+              NO SIGNAL YET
+            </div>
+            <div id="signalDetailLine" class="text-xs text-slate-400">
+              Load real candles or a chart image, save your Gemini API key in Settings, then press New Signal.
+            </div>
+            <div id="signalContextLine" class="font-mono text-[11px] text-blue-300 pt-1">
+              Asset: -- | Strike: -- | Confidence: --
+            </div>
+          </div>
+
+          <!-- Action Buttons: New Signal, Copy Signal, Send to Telegram Now -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button id="newSignalBtn" type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-goldrim to-amber-400 hover:brightness-105 text-slate-950 font-extrabold text-xs uppercase tracking-wide transition">
+              New Signal
+            </button>
+            <button id="copySignalBtn" type="button" class="py-2.5 px-3 rounded-xl bg-panel2 hover:bg-slate-800 border border-slate-700 text-white font-bold text-xs uppercase tracking-wide transition">
+              Copy Signal
+            </button>
+            <button id="sendTelegramNowBtn" type="button" class="py-2.5 px-3 rounded-xl bg-electric hover:bg-blue-500 text-white font-bold text-xs uppercase tracking-wide transition">
+              Send to Telegram Now
+            </button>
+          </div>
+        </div>
+
+        <!-- Metrics & Live History Table -->
+        <div class="card-frame rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-yellow-300">Metrics &amp; Live Signal History</h3>
+              <p id="winRateSummaryText" class="font-mono text-[11px] text-slate-300 mt-0.5">0 / 0 Wins (0.0% Win Rate)</p>
+            </div>
+            <button id="clearHistoryBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-panel2 hover:bg-red-500/20 text-slate-300 hover:text-red-300 border border-slate-700 text-[11px] font-bold transition">
+              Clear History
+            </button>
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="text-[9.5px] text-slate-400 border-b border-slate-800 uppercase">
-                  <th class="py-1.5 font-semibold">Asset</th>
-                  <th class="py-1.5 font-semibold">Dir</th>
-                  <th class="py-1.5 font-semibold">Dur</th>
-                  <th class="py-1.5 font-semibold text-right">Result (Tap)</th>
+                <tr class="text-[10px] uppercase text-slate-400 border-b border-slate-800">
+                  <th class="py-2 pr-2 font-semibold">Asset</th>
+                  <th class="py-2 px-2 font-semibold">Signal</th>
+                  <th class="py-2 px-2 font-semibold">Conf</th>
+                  <th class="py-2 pl-2 font-semibold text-right">Outcome</th>
                 </tr>
               </thead>
-              <tbody id="historyTableBody" class="divide-y divide-slate-800/60 text-[11px] font-mono">
+              <tbody id="signalHistoryTbody" class="divide-y divide-slate-800/70 text-xs font-mono">
                 <tr>
                   <td colspan="4" class="py-4 text-center font-sans text-xs text-slate-500">
-                    Poko gen siyal anrejistre. Jenere yon premye siyal reyèl anlè a.
+                    No real signals generated yet.
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
-
-          <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
-            <div class="flex items-center gap-1.5 text-emerald-400 font-semibold">
-              <span>&#8599;</span>
-              <span id="historySummaryStats">0 / 0 Wins (0.0% Win Rate)</span>
-            </div>
-            <span class="text-[10px] text-slate-400">Tap WIN/LOSS pou mete ajou</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 2: FULL CHART & INDICATORS ==================== -->
-      <section id="tab-chart" class="hidden space-y-3">
-        <div class="bg-card border border-cardBorder rounded-2xl p-3 shadow-lg">
-          <div class="flex items-center justify-between mb-2.5">
-            <div>
-              <h2 class="text-xs font-bold uppercase tracking-wider text-white">Live Candlestick &amp; Technicals</h2>
-              <p class="text-[10.5px] text-slate-400">Kalkil reyèl sou bouji WebSocket / CSV</p>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <select id="assetSelectChart" class="bg-surface text-white text-[11px] font-semibold px-2 py-1.5 rounded-lg border border-slate-700">
-                <option value="EURUSD_otc">EUR/USD OTC</option>
-                <option value="GBPUSD_otc">GBP/USD OTC</option>
-                <option value="AUDCAD_otc">AUD/CAD OTC</option>
-                <option value="USDJPY_otc">USD/JPY OTC</option>
-                <option value="EURGBP_otc">EUR/GBP OTC</option>
-              </select>
-              <select id="tfSelectChart" class="bg-surface text-neonLime text-[11px] font-mono font-bold px-2 py-1.5 rounded-lg border border-slate-700">
-                <option value="15">15s</option>
-                <option value="30">30s</option>
-                <option value="60" selected>1m</option>
-                <option value="300">5m</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Large Responsive Canvas -->
-          <div class="w-full h-[270px] bg-[#090D16] border border-slate-800 rounded-xl p-2 relative">
-            <canvas id="fullCandleCanvas" class="w-full h-full block"></canvas>
-            <div id="fullChartEmptyOverlay" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-[#090D16]/90 rounded-xl">
-              <p class="text-xs font-semibold text-slate-300">Pa gen bouji nan memwa pou pè sa a ankò</p>
-              <p class="text-[11px] text-slate-400 mt-1">Konekte WebSocket PocketOption nan onglet Settings oswa enpòte CSV OHLC reyèl pou w wè bouji yo ak endikatè yo.</p>
-              <div class="flex gap-2 mt-3">
-                <button onclick="switchTab('settings')" class="px-3 py-1.5 rounded-lg bg-neonLime text-black font-bold text-xs">Konfigire WebSocket</button>
-                <button onclick="openCsvModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-semibold text-xs border border-slate-700">Enpòte CSV</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Live Calculated Indicator Readouts -->
-          <div class="grid grid-cols-3 gap-2 mt-3">
-            <div class="bg-surface border border-slate-800 rounded-xl p-2.5">
-              <div class="text-[10px] text-slate-400">RSI (14)</div>
-              <div id="indRsiVal" class="font-mono text-sm font-bold text-white mt-0.5">--.--</div>
-              <div id="indRsiState" class="text-[9.5px] text-slate-400 mt-0.5">Neutral</div>
-            </div>
-            <div class="bg-surface border border-slate-800 rounded-xl p-2.5">
-              <div class="text-[10px] text-slate-400">EMA 9 / 21</div>
-              <div id="indEmaVal" class="font-mono text-xs font-bold text-white mt-0.5">-- / --</div>
-              <div id="indEmaState" class="text-[9.5px] text-slate-400 mt-0.5">Awaiting</div>
-            </div>
-            <div class="bg-surface border border-slate-800 rounded-xl p-2.5">
-              <div class="text-[10px] text-slate-400">MACD (12,26,9)</div>
-              <div id="indMacdVal" class="font-mono text-xs font-bold text-white mt-0.5">--.----</div>
-              <div id="indMacdState" class="text-[9.5px] text-slate-400 mt-0.5">Awaiting</div>
-            </div>
-          </div>
         </div>
       </section>
 
       <!-- ==================== TAB 3: BOT / TELEGRAM ==================== -->
-      <section id="tab-telegram" class="hidden space-y-3">
-        <div class="bg-card border border-cardBorder rounded-2xl p-3.5 shadow-lg space-y-3">
+      <section id="tabPanel-telegram" class="hidden space-y-3.5">
+        <div class="card-frame card-gold-accent rounded-2xl p-4 space-y-3.5">
           <div>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-white">Telegram Bot &amp; Channel Automation</h2>
-            <p class="text-[11px] text-slate-400 mt-0.5">Voye siyal reyèl yo dirèkteman sou Telegram via Bot API ofisyèl la.</p>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-yellow-300">Telegram Bot Configuration</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Sends real formatted signals directly to your Telegram chat via Telegram Bot API.</p>
           </div>
 
           <div class="space-y-2.5">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Telegram Bot Token (@BotFather)</label>
-              <input id="tgBotTokenInput" type="password" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz" class="w-full bg-[#0A0E17] border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-neonLime" />
+              <label for="tgBotTokenInput" class="block text-xs font-semibold text-slate-300 mb-1">Telegram Bot Token</label>
+              <input id="tgBotTokenInput" type="password" placeholder="123456789:AAExampleToken..." class="w-full bg-voidbg border border-slate-800 rounded-xl px-3 py-2.5 font-mono text-xs text-white focus:outline-none focus:border-electric" />
             </div>
 
             <div>
-              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Channel / Group / User Chat ID</label>
-              <input id="tgChatIdInput" type="text" placeholder="-1001234567890 oswa @non_kanal_ou" class="w-full bg-[#0A0E17] border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-neonLime" />
+              <label for="tgChatIdInput" class="block text-xs font-semibold text-slate-300 mb-1">Telegram Chat ID</label>
+              <input id="tgChatIdInput" type="text" placeholder="-1001234567890 or @channel_username" class="w-full bg-voidbg border border-slate-800 rounded-xl px-3 py-2.5 font-mono text-xs text-white focus:outline-none focus:border-electric" />
             </div>
 
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Modèl Mesaj Siyal la</label>
-              <textarea id="tgTemplateInput" rows="4" class="w-full bg-[#0A0E17] border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-neonLime">🚀 POCKET SIGNAL PRO
-📊 Asset: {PAIR}
-🎯 Action: {SIGNAL}
-⏱ Duration: {DURATION} | Exp: {EXPIRY}
-💰 Strike: {PRICE}
-📈 Confidence: {CONFIDENCE}%
-🧠 {INDICATORS}</textarea>
+            <div class="flex items-center justify-between pt-1">
+              <div>
+                <div class="text-xs font-bold text-slate-200">Auto-Post New Signals</div>
+                <div id="tgAutoPostStateLabel" class="text-[10.5px] text-slate-400">Off</div>
+              </div>
+              <button id="tgAutoPostToggleBtn" type="button" role="switch" aria-checked="false" class="w-12 h-7 rounded-full bg-slate-700 p-1 transition flex items-center">
+                <span id="tgAutoPostKnob" class="w-5 h-5 rounded-full bg-white transition-transform translate-x-0"></span>
+              </button>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <button onclick="saveTelegramConfig()" class="py-2.5 px-3 rounded-xl bg-neonLime hover:bg-lime-300 text-slate-950 font-extrabold text-xs uppercase transition">
-              Anrejistre Konfig
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button id="saveTelegramConfigBtn" type="button" class="py-2.5 px-3 rounded-xl bg-goldrim hover:bg-amber-400 text-slate-950 font-extrabold text-xs uppercase transition">
+              Save Telegram Config
             </button>
-            <button onclick="testTelegramConnection()" class="py-2.5 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-xs uppercase transition">
-              Teste Voye Mesaj
+            <button id="testTelegramMsgBtn" type="button" class="py-2.5 px-3 rounded-xl bg-electric hover:bg-blue-500 text-white font-extrabold text-xs uppercase transition">
+              Test Telegram Message
             </button>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 4: WEBSOCKET & AI SETTINGS ==================== -->
-      <section id="tab-settings" class="hidden space-y-3">
-        <!-- WebSocket Connection Card -->
-        <div class="bg-card border border-cardBorder rounded-2xl p-3.5 shadow-lg space-y-3">
+      <!-- ==================== TAB 4: SETTINGS ==================== -->
+      <section id="tabPanel-settings" class="hidden space-y-3.5">
+        <!-- Gemini & Bridge/WebSocket Settings Card -->
+        <div class="card-frame card-violet-accent rounded-2xl p-4 space-y-3">
+          <div>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-purple-300">Gemini API &amp; Bridge / WebSocket Settings</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Enter your Gemini key and connect to your local/remote Bridge or WebSocket endpoint.</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <label for="geminiApiKeyInput" class="block text-xs font-semibold text-slate-300 mb-1">Gemini API Key</label>
+              <input id="geminiApiKeyInput" type="password" value="" placeholder="Paste your Gemini API key here..." class="w-full bg-voidbg border border-slate-800 rounded-xl px-3 py-2.5 font-mono text-xs text-white focus:outline-none focus:border-violetglow" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="geminiModelSelect" class="block text-xs font-semibold text-slate-300 mb-1">Gemini Model</label>
+                <select id="geminiModelSelect" class="w-full bg-voidbg border border-slate-800 rounded-xl px-3 py-2.5 font-mono text-xs text-yellow-300 focus:outline-none focus:border-violetglow">
+                  <option value="gemini-3.1-flash-lite" selected>gemini-3.1-flash-lite</option>
+                  <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                  <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="timeframeSelect" class="block text-xs font-semibold text-slate-300 mb-1">Timeframe</label>
+                <select id="timeframeSelect" class="w-full bg-voidbg border border-slate-800 rounded-xl px-3 py-2.5 font-mono text-xs text-blue-300 focus:outline-none focus:border-electric">
+                  <option value="15">15s</option>
+                  <option value="30">30s</option>
+                  <option value="60" selected>60s (1m)</option>
+                  <option value="300">300s (5m)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="bridgeWsUrlInput" class="block text-xs font-semibold text-slate-300 mb-1">Bridge / WebSocket URL</label>
+              <input id="bridgeWsUrlInput" type="text" placeholder="ws://127.0.0.1:8765 or wss://..." class="w-full bg-voidbg border border-slate-800 rounded-xl px-3 py-2.5 font-mono text-xs text-white focus:outline-none focus:border-electric" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="assetSymbolInput" class="block text-xs font-semibold text-slate-300 mb-1">Asset Symbol</label>
+                <input id="assetSymbolInput" type="text" value="EURUSD_otc" placeholder="EURUSD_otc" class="w-full bg-voidbg border border-slate-800 rounded-xl px-3 py-2.5 font-mono text-xs text-white focus:outline-none focus:border-electric" />
+              </div>
+
+              <div>
+                <label for="manualRealBalanceInput" class="block text-xs font-semibold text-slate-300 mb-1">Real Balance Override (Optional)</label>
+                <input id="manualRealBalanceInput" type="number" step="0.01" placeholder="Leave blank if from Bridge" class="w-full bg-voidbg border border-slate-800 rounded-xl px-3 py-2.5 font-mono text-xs text-white focus:outline-none focus:border-electric" />
+              </div>
+            </div>
+
+            <div>
+              <label for="ssidInput" class="block text-xs font-semibold text-slate-300 mb-1">Session SSID (Sent to Bridge/Socket if provided)</label>
+              <input id="ssidInput" type="password" placeholder="Optional session SSID..." class="w-full bg-voidbg border border-slate-800 rounded-xl px-3 py-2.5 font-mono text-xs text-white focus:outline-none focus:border-electric" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <button id="saveSettingsBtn" type="button" class="py-2.5 px-3 rounded-xl bg-goldrim hover:bg-amber-400 text-slate-950 font-extrabold text-xs uppercase transition">
+              Save Settings
+            </button>
+            <button id="connectBridgeBtn" type="button" class="py-2.5 px-3 rounded-xl bg-electric hover:bg-blue-500 text-white font-extrabold text-xs uppercase transition">
+              Connect Bridge / WS
+            </button>
+            <button id="disconnectBridgeBtn" type="button" class="py-2.5 px-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 font-bold text-xs uppercase transition">
+              Disconnect
+            </button>
+          </div>
+        </div>
+
+        <!-- Activity Log Card -->
+        <div class="card-frame rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-xs font-bold uppercase tracking-wider text-white">PocketOption WebSocket Bridge</h2>
-              <p class="text-[10.5px] text-slate-400 mt-0.5">Koneksyon dirèk Socket.IO (`0` &rarr; `40` &rarr; `ssid` &rarr; `42["ps"]`)</p>
-            </div>
-            <span id="settingsWsBadge" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 text-slate-300">DISCONNECTED</span>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-300 mb-1">WebSocket Server URL</label>
-            <select id="wsPresetSelect" onchange="applyWsPreset()" class="w-full bg-[#0A0E17] border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-sky-300 mb-1.5 focus:outline-none focus:border-neonLime">
-              <option value="wss://api-eu.po.market/socket.io/?EIO=4&transport=websocket">EU Region: wss://api-eu.po.market/socket.io/?EIO=4&amp;transport=websocket</option>
-              <option value="wss://api-us-north.po.market/socket.io/?EIO=4&transport=websocket">US North: wss://api-us-north.po.market/socket.io/?EIO=4&amp;transport=websocket</option>
-              <option value="wss://demo-api-eu.po.market/socket.io/?EIO=4&transport=websocket">Demo EU: wss://demo-api-eu.po.market/socket.io/?EIO=4&amp;transport=websocket</option>
-              <option value="ws://localhost:8765">Local Python/Node Bridge: ws://localhost:8765</option>
-              <option value="custom">Custom URL...</option>
-            </select>
-            <input id="wsUrlInput" type="text" value="wss://api-eu.po.market/socket.io/?EIO=4&transport=websocket" class="w-full bg-[#0A0E17] border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-neonLime" />
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-300 mb-1">PocketOption SSID Auth Message</label>
-            <textarea id="ssidInput" rows="3" placeholder='42["auth",{"session":"a:4:{s:10:\"session_id\";...}","isDemo":1,"uid":12345678,"platform":2}]' class="w-full bg-[#0A0E17] border border-slate-700 rounded-xl px-3 py-2 text-[11px] font-mono text-emerald-300 focus:outline-none focus:border-neonLime"></textarea>
-            <p class="text-[10px] text-slate-400 mt-1">
-              Nòt navigatè: Si PocketOption bloke koneksyon dirèk poutèt header <code class="text-slate-300">Origin</code>, itilize ti script Python/Node bridge lokal ou a (<code class="text-sky-300">ws://localhost:8765</code>) ki relè trafik `PocketOptionAPI` la.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10.5px] font-semibold text-slate-300 mb-1">Kont Balans Afiche ($)</label>
-              <input id="manualBalanceInput" type="number" step="0.01" placeholder="10540.20" class="w-full bg-[#0A0E17] border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white" />
-            </div>
-            <div>
-              <label class="block text-[10.5px] font-semibold text-slate-300 mb-1">Tip Kont</label>
-              <select id="accountTypeSelect" class="w-full bg-[#0A0E17] border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-white">
-                <option value="DEMO">DEMO</option>
-                <option value="REAL">REAL</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <button id="wsConnectBtn" onclick="connectPocketWebSocket()" class="py-2.5 px-3 rounded-xl bg-emeraldSignal hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase transition">
-              Konekte WebSocket
-            </button>
-            <button id="wsDisconnectBtn" onclick="disconnectPocketWebSocket()" class="py-2.5 px-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 font-bold text-xs uppercase transition">
-              Dekonekte
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Activity Log</h3>
+            <button id="clearActivityLogBtn" type="button" class="px-2.5 py-1 rounded-lg bg-panel2 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300 transition">
+              Clear Activity Log
             </button>
           </div>
-        </div>
-
-        <!-- Gemini AI Configuration Card -->
-        <div class="bg-card border border-cardBorder rounded-2xl p-3.5 shadow-lg space-y-2.5">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-white">Gemini AI Engine Config</h3>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Gemini API Key</label>
-            <input id="geminiKeyInput" type="password" value="" placeholder="Antre kle Gemini API ou isit la..." class="w-full bg-[#0A0E17] border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-neonLime" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Gemini Model</label>
-            <input id="geminiModelInput" type="text" value="gemini-3.1-flash-lite" class="w-full bg-[#0A0E17] border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-neonLime focus:outline-none focus:border-neonLime" />
-          </div>
-          <button onclick="saveAllSettings()" class="w-full py-2.5 rounded-xl bg-neonLime hover:bg-lime-300 text-slate-950 font-extrabold text-xs uppercase transition">
-            Sove Tout Paramèt Yo
-          </button>
-        </div>
-
-        <!-- Live Raw WebSocket Frame Console -->
-        <div class="bg-card border border-cardBorder rounded-2xl p-3 shadow-lg">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Raw WebSocket Inspector</span>
-            <button onclick="clearWsConsole()" class="text-[10px] text-slate-400 hover:text-white">Clear</button>
-          </div>
-          <div id="wsRawLog" class="h-36 overflow-y-auto bg-[#070A10] border border-slate-800 rounded-xl p-2 font-mono text-[10px] text-slate-300 space-y-1">
-            <div class="text-slate-500">[SYSTEM] Pare pou konekte ak WebSocket PocketOption...</div>
+          <div id="activityLogBox" class="h-44 overflow-y-auto bg-voidbg border border-slate-800 rounded-xl p-2.5 font-mono text-[11px] text-slate-300 space-y-1">
+            <div class="text-slate-500">[INIT] Pocket Signal Pro activity log ready.</div>
           </div>
         </div>
       </section>
 
     </main>
 
-    <!-- Bottom Navigation Bar (4 Tabs matching screenshot) -->
-    <nav class="fixed bottom-0 w-full max-w-[440px] z-30 bg-[#0D131E]/95 backdrop-blur-md border-t border-slate-800/90 grid grid-cols-4 px-1 py-1.5">
-      <button onclick="switchTab('chart')" id="nav-chart" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M9 17V9m4 8V5m4 12v-4"/>
+    <!-- Bottom Navigation Bar (4 Tabs) -->
+    <nav class="fixed bottom-0 w-full max-w-[440px] sm:max-w-[540px] md:max-w-[680px] z-30 bg-[#0A0D14]/95 backdrop-blur-md border-t border-slate-800/90 grid grid-cols-4 px-1.5 py-1.5">
+      <button id="navTab-chart" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-electric/15 text-blue-300 border border-electric/35 transition">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M8 17v-6m4 6V7m4 10v-4" />
         </svg>
-        <span class="text-[10px] font-semibold">Chart</span>
+        <span class="text-[10.5px] font-bold">Chart</span>
       </button>
 
-      <button onclick="switchTab('signals')" id="nav-signals" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9"/>
-          <circle cx="12" cy="12" r="4"/>
-          <path stroke-linecap="round" d="M12 3v2m0 14v2M3 12h2m14 0h2"/>
+      <button id="navTab-signals" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
         </svg>
-        <span class="text-[10px] font-bold">Signals</span>
+        <span class="text-[10.5px] font-semibold">Signals</span>
       </button>
 
-      <button onclick="switchTab('telegram')" id="nav-telegram" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 2a2 2 0 012 2v1h3a3 3 0 013 3v7a3 3 0 01-3 3H7a3 3 0 01-3-3V8a3 3 0 013-3h3V4a2 2 0 012-2z"/>
-          <circle cx="9" cy="11" r="1" fill="currentColor"/>
-          <circle cx="15" cy="11" r="1" fill="currentColor"/>
+      <button id="navTab-telegram" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
         </svg>
-        <span class="text-[10px] font-semibold">Bot / Telegram</span>
+        <span class="text-[10.5px] font-semibold">Bot / Telegram</span>
       </button>
 
-      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-          <circle cx="12" cy="12" r="3"/>
+      <button id="navTab-settings" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <circle cx="12" cy="12" r="3" />
         </svg>
-        <span class="text-[10px] font-semibold">WebSocket Settings</span>
+        <span class="text-[10.5px] font-semibold">Settings</span>
       </button>
     </nav>
   </div>
 
-  <!-- CSV / Real OHLC Data Import Modal (No fake data generator) -->
-  <div id="csvModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-[400px] bg-card border border-slate-700 rounded-2xl p-4 space-y-3 shadow-2xl">
+  <!-- Expanded OHLC Data Modal -->
+  <div id="ohlcModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[460px] card-frame border border-slate-700 rounded-2xl p-4 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-white">Enpòte Done Bouji Reyèl (CSV / JSON)</h3>
-        <button onclick="closeCsvModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-yellow-300">OHLC CSV / JSON Editor</h3>
+        <button id="closeOhlcModalBtn" type="button" class="text-slate-400 hover:text-white text-xl font-bold px-1">&times;</button>
       </div>
       <p class="text-[11px] text-slate-400">
-        Kole done OHLC reyèl ou ekspòte (pa egzanp <code class="text-neonLime">candles_eurusd_otc.csv</code> oswa JSON ki soti nan PocketOption) nan fòma <code class="text-slate-200">timestamp,open,high,low,close</code>:
+        Paste real CSV lines (<span class="font-mono text-slate-200">timestamp,open,high,low,close</span>) or a JSON array of candle objects. Zero fake candles are generated.
       </p>
-      <textarea id="csvPasteArea" rows="6" placeholder="1734180000,1.09150,1.09182,1.09145,1.09178&#10;1734180060,1.09178,1.09195,1.09160,1.09164" class="w-full bg-[#080B12] border border-slate-700 rounded-xl p-2.5 text-[11px] font-mono text-emerald-300 focus:outline-none focus:border-neonLime"></textarea>
-      <div class="flex items-center justify-between gap-2">
-        <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 cursor-pointer">
-          Chwazi Fichye .CSV
-          <input id="csvFileInput" type="file" accept=".csv,.txt,.json" class="hidden" />
-        </label>
-        <button onclick="importRealOhlcData()" class="px-4 py-2 rounded-xl bg-neonLime hover:bg-lime-300 text-slate-950 font-extrabold text-xs uppercase">
-          Chaje Bouji Yo
+      <textarea id="ohlcModalTextarea" rows="8" placeholder="1734180000,1.09150,1.09182,1.09145,1.09178&#10;1734180060,1.09178,1.09195,1.09160,1.09164" class="w-full bg-voidbg border border-slate-800 rounded-xl p-2.5 font-mono text-[11px] text-emerald-300 focus:outline-none focus:border-electric"></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <button id="cancelOhlcModalBtn" type="button" class="px-3 py-2 rounded-xl bg-panel2 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">
+          Cancel
+        </button>
+        <button id="applyOhlcModalBtn" type="button" class="px-4 py-2 rounded-xl bg-goldrim hover:bg-amber-400 text-slate-950 font-extrabold text-xs uppercase">
+          Apply Real OHLC
         </button>
       </div>
     </div>
   </div>
 
   <script>
-    /**
-     * ============================================================================
-     * POCKET SIGNAL PRO - CORE APPLICATION STATE & REAL-TIME ENGINE
-     * Zero simulated/random data: All ticks, candles, indicators, and AI signals
-     * originate from live WebSocket frames, real chart images, or imported OHLC data.
-     * ============================================================================
-     */
-    const DEFAULT_GEMINI_KEY = "";
-    const DEFAULT_GEMINI_MODEL = "gemini-3.1-flash-lite";
+    (function () {
+      'use strict';
 
-    const appState = {
-      activeTab: 'signals',
-      selectedAsset: 'EURUSD_otc',
-      timeframeSec: 60,
-      ws: null,
-      wsConnected: false,
-      wsPingTimer: null,
-      wsLatencyMs: null,
-      lastPingSentAt: 0,
-      frameCount: 0,
-      // Real market candles keyed by asset symbol: [{ time, open, high, low, close }]
-      candlesByAsset: {},
-      // Real payouts keyed by asset symbol
-      payoutsByAsset: {},
-      // Latest real tick price per asset
-      latestPriceByAsset: {},
-      // Optional scanned/uploaded chart image base64 for Gemini Vision
-      scannedImageBase64: null,
-      scannedImageMime: null,
-      // Latest generated AI signal object
-      currentSignal: null,
-      // Persisted signal history
-      history: [],
-      // Settings
-      settings: {
-        wsUrl: 'wss://api-eu.po.market/socket.io/?EIO=4&transport=websocket',
-        ssid: '',
-        balance: 0,
-        accountType: 'DEMO',
-        geminiKey: DEFAULT_GEMINI_KEY,
-        geminiModel: DEFAULT_GEMINI_MODEL,
-        tgToken: '',
-        tgChatId: '',
-        tgAutoPost: false,
-        tgTemplate: `🚀 POCKET SIGNAL PRO\n📊 Asset: {PAIR}\n🎯 Action: {SIGNAL}\n⏱ Duration: {DURATION} | Exp: {EXPIRY}\n💰 Strike: {PRICE}\n📈 Confidence: {CONFIDENCE}%\n🧠 {INDICATORS}`
-      }
-    };
+      const STORAGE_KEY = 'pocket_signal_pro_state_v2';
 
-    // Asset Display Labels
-    const ASSET_LABELS = {
-      'EURUSD_otc': 'EUR/USD OTC',
-      'GBPUSD_otc': 'GBP/USD OTC',
-      'AUDCAD_otc': 'AUD/CAD OTC',
-      'USDJPY_otc': 'USD/JPY OTC',
-      'EURGBP_otc': 'EUR/GBP OTC',
-      'NZDUSD_otc': 'NZD/USD OTC',
-      'USDCAD_otc': 'USD/CAD OTC'
-    };
+      // Application state: strictly real user inputs, real WS/bridge messages, real uploaded images, real CSV/JSON candles, real Gemini signals.
+      const state = {
+        activeTab: 'chart',
+        chartViewMode: 'candles', // 'candles' | 'image'
+        connectionMode: 'Disconnected', // 'Disconnected' | 'Bridge Connected' | 'Chart Scan Mode' | 'CSV Loaded'
+        balance: null, // null until real balance is received or entered by user -> displays '--'
+        candles: [], // [{ time, open, high, low, close }]
+        chartImageDataUrl: null,
+        chartImageBase64: null,
+        chartImageMime: null,
+        latestSignal: null,
+        history: [], // [{ id, asset, direction, confidence, strikePrice, summary, outcome }]
+        activityLog: [],
+        settings: {
+          geminiApiKey: '',
+          geminiModel: 'gemini-3.1-flash-lite',
+          bridgeWsUrl: '',
+          ssid: '',
+          assetSymbol: 'EURUSD_otc',
+          timeframe: 60,
+          tgBotToken: '',
+          tgChatId: '',
+          tgAutoPost: false,
+        },
+      };
 
-    function formatAssetLabel(symbol) {
-      if (ASSET_LABELS[symbol]) return ASSET_LABELS[symbol];
-      return symbol.replace('_otc', ' OTC').replace(/([A-Z]{3})([A-Z]{3})/, '$1/$2');
-    }
+      let wsSocket = null;
+      let isAnalyzingSignal = false;
 
-    // ============================================================================
-    // INITIALIZATION & LOCAL STORAGE PERSISTENCE
-    // ============================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadPersistedState();
-      bindUiEvents();
-      syncAllViews();
-      resizeAndRenderCharts();
-    });
-
-    window.addEventListener('resize', () => {
-      resizeAndRenderCharts();
-    });
-
-    function loadPersistedState() {
-      try {
-        const savedSettings = localStorage.getItem('psp_settings_v1');
-        if (savedSettings) {
-          appState.settings = { ...appState.settings, ...JSON.parse(savedSettings) };
-        }
-        // Keep Gemini model defaulting to gemini-3.1-flash-lite while leaving API key empty unless entered by the user
-        if (!appState.settings.geminiModel) appState.settings.geminiModel = DEFAULT_GEMINI_MODEL;
-
-        const savedHistory = localStorage.getItem('psp_history_v1');
-        if (savedHistory) {
-          appState.history = JSON.parse(savedHistory);
-        }
-
-        const savedCandles = localStorage.getItem('psp_candles_v1');
-        if (savedCandles) {
-          appState.candlesByAsset = JSON.parse(savedCandles);
-          Object.keys(appState.candlesByAsset).forEach(sym => {
-            const arr = appState.candlesByAsset[sym];
-            if (arr && arr.length > 0) {
-              appState.latestPriceByAsset[sym] = arr[arr.length - 1].close;
-            }
-          });
-        }
-      } catch (e) {
-        console.warn('Storage load error:', e);
+      // Safe DOM helper
+      function $(id) {
+        return document.getElementById(id);
       }
 
-      // Populate form inputs from loaded settings
-      document.getElementById('wsUrlInput').value = appState.settings.wsUrl;
-      document.getElementById('ssidInput').value = appState.settings.ssid;
-      document.getElementById('manualBalanceInput').value = appState.settings.balance || '';
-      document.getElementById('accountTypeSelect').value = appState.settings.accountType;
-      document.getElementById('geminiKeyInput').value = appState.settings.geminiKey;
-      document.getElementById('geminiModelInput').value = appState.settings.geminiModel;
-      document.getElementById('tgBotTokenInput').value = appState.settings.tgToken;
-      document.getElementById('tgChatIdInput').value = appState.settings.tgChatId;
-      document.getElementById('autoPostTelegramToggle').checked = !!appState.settings.tgAutoPost;
-      document.getElementById('tgTemplateInput').value = appState.settings.tgTemplate;
-    }
-
-    function savePersistedSettings() {
-      try {
-        localStorage.setItem('psp_settings_v1', JSON.stringify(appState.settings));
-      } catch (e) {
-        console.warn('Could not save settings:', e);
-      }
-    }
-
-    function savePersistedHistory() {
-      try {
-        localStorage.setItem('psp_history_v1', JSON.stringify(appState.history.slice(0, 50)));
-      } catch (e) {
-        console.warn('Could not save history:', e);
-      }
-    }
-
-    function savePersistedCandles() {
-      try {
-        // Keep last 200 candles per asset
-        const trimmed = {};
-        for (const [k, v] of Object.entries(appState.candlesByAsset)) {
-          trimmed[k] = v.slice(-200);
+      // Append timestamped entry to Activity Log
+      function appendActivityLog(tag, message, level = 'info') {
+        const ts = new Date().toLocaleTimeString('en-GB', { hour12: false });
+        const entry = { ts, tag, message, level };
+        state.activityLog.push(entry);
+        if (state.activityLog.length > 120) {
+          state.activityLog = state.activityLog.slice(-120);
         }
-        localStorage.setItem('psp_candles_v1', JSON.stringify(trimmed));
-      } catch (e) {
-        console.warn('Could not save candles:', e);
+        renderActivityLog();
       }
-    }
 
-    function bindUiEvents() {
-      // Sync asset selectors across tabs
-      const assetMain = document.getElementById('assetSelectMain');
-      const assetChart = document.getElementById('assetSelectChart');
-      const tfMain = document.getElementById('tfSelectMain');
-      const tfChart = document.getElementById('tfSelectChart');
-
-      assetMain.addEventListener('change', (e) => {
-        appState.selectedAsset = e.target.value;
-        assetChart.value = appState.selectedAsset;
-        requestAssetSubscription(appState.selectedAsset, appState.timeframeSec);
-        syncAllViews();
-      });
-
-      assetChart.addEventListener('change', (e) => {
-        appState.selectedAsset = e.target.value;
-        assetMain.value = appState.selectedAsset;
-        requestAssetSubscription(appState.selectedAsset, appState.timeframeSec);
-        syncAllViews();
-      });
-
-      tfMain.addEventListener('change', (e) => {
-        appState.timeframeSec = parseInt(e.target.value, 10);
-        tfChart.value = String(appState.timeframeSec);
-        requestAssetSubscription(appState.selectedAsset, appState.timeframeSec);
-        syncAllViews();
-      });
-
-      tfChart.addEventListener('change', (e) => {
-        appState.timeframeSec = parseInt(e.target.value, 10);
-        tfMain.value = String(appState.timeframeSec);
-        requestAssetSubscription(appState.selectedAsset, appState.timeframeSec);
-        syncAllViews();
-      });
-
-      // Quick header menu button -> settings
-      document.getElementById('quickMenuBtn').addEventListener('click', () => {
-        switchTab(appState.activeTab === 'settings' ? 'signals' : 'settings');
-      });
-
-      // Telegram Auto-Post toggle
-      document.getElementById('autoPostTelegramToggle').addEventListener('change', (e) => {
-        appState.settings.tgAutoPost = e.target.checked;
-        savePersistedSettings();
-        updateTelegramStatusUI();
-        showToast(e.target.checked ? 'Auto-Post Telegram aktive!' : 'Auto-Post Telegram dezaktive.', 'info');
-      });
-
-      // Real Chart Image / Camera Scanner input
-      document.getElementById('chartImageInput').addEventListener('change', handleChartImageSelected);
-
-      // Paste screenshot directly (Ctrl+V) anywhere in app
-      window.addEventListener('paste', (e) => {
-        const items = e.clipboardData?.items;
-        if (!items) return;
-        for (const item of items) {
-          if (item.type.startsWith('image/')) {
-            const file = item.getAsFile();
-            if (file) processChartImageFile(file);
-          }
+      function renderActivityLog() {
+        const box = $('activityLogBox');
+        if (!box) return;
+        if (!state.activityLog.length) {
+          box.innerHTML = '<div class="text-slate-500">[INIT] Pocket Signal Pro activity log ready.</div>';
+          return;
         }
-      });
+        box.innerHTML = state.activityLog
+          .map((item) => {
+            const colorClass =
+              item.level === 'error'
+                ? 'text-red-400'
+                : item.level === 'success'
+                ? 'text-emerald-400'
+                : item.level === 'warn'
+                ? 'text-yellow-300'
+                : 'text-slate-300';
+            return `<div class="${colorClass}">[${item.ts}] [${item.tag}] ${escapeHtml(item.message)}</div>`;
+          })
+          .join('');
+        box.scrollTop = box.scrollHeight;
+      }
 
-      // CSV file upload inside modal
-      document.getElementById('csvFileInput').addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          document.getElementById('csvPasteArea').value = ev.target.result;
-        };
-        reader.readAsText(file);
-      });
-    }
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
 
-    // ============================================================================
-    // NAVIGATION & UI SYNCHRONIZATION
-    // ============================================================================
-    function switchTab(tabName) {
-      appState.activeTab = tabName;
-      ['signals', 'chart', 'telegram', 'settings'].forEach(t => {
-        const section = document.getElementById(`tab-${t}`);
-        const navBtn = document.getElementById(`nav-${t}`);
-        if (t === tabName) {
-          section.classList.remove('hidden');
-          navBtn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 transition';
+      // Update top status banner with immediate visual feedback
+      function setBanner(message, tone = 'info') {
+        const banner = $('liveStatusBanner');
+        const textEl = $('liveStatusBannerText');
+        if (textEl) textEl.textContent = message;
+        if (!banner) return;
+
+        banner.classList.remove('hidden');
+        banner.classList.remove(
+          'bg-electric/10', 'border-electric/30', 'text-blue-200',
+          'bg-emerald-500/15', 'border-emerald-500/40', 'text-emerald-200',
+          'bg-red-500/15', 'border-red-500/40', 'text-red-200',
+          'bg-yellow-500/15', 'border-yellow-500/40', 'text-yellow-200'
+        );
+
+        if (tone === 'success') {
+          banner.classList.add('bg-emerald-500/15', 'border-emerald-500/40', 'text-emerald-200');
+        } else if (tone === 'error') {
+          banner.classList.add('bg-red-500/15', 'border-red-500/40', 'text-red-200');
+        } else if (tone === 'warn') {
+          banner.classList.add('bg-yellow-500/15', 'border-yellow-500/40', 'text-yellow-200');
         } else {
-          section.classList.add('hidden');
-          navBtn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition';
+          banner.classList.add('bg-electric/10', 'border-electric/30', 'text-blue-200');
         }
-      });
-      if (tabName === 'chart' || tabName === 'signals') {
-        setTimeout(resizeAndRenderCharts, 30);
-      }
-    }
-
-    function syncAllViews() {
-      const pairLabel = formatAssetLabel(appState.selectedAsset);
-      document.getElementById('miniChartPairLabel').textContent = pairLabel;
-      document.getElementById('nextUpPreviewText').textContent = `${pairLabel} — Real-time AI Mode`;
-
-      // Balance & Account badge
-      const bal = Number(appState.settings.balance || 0);
-      document.getElementById('headerBalance').textContent = `$${bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      const badge = document.getElementById('headerAccountBadge');
-      badge.textContent = appState.settings.accountType;
-      if (appState.settings.accountType === 'REAL') {
-        badge.className = 'text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 uppercase';
-      } else {
-        badge.className = 'text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30 uppercase';
       }
 
-      // Endpoint & Frames
-      try {
-        const urlObj = new URL(appState.settings.wsUrl);
-        document.getElementById('wsEndpointShort').textContent = `${urlObj.protocol}//${urlObj.host}/`;
-      } catch {
-        document.getElementById('wsEndpointShort').textContent = appState.settings.wsUrl;
-      }
-      document.getElementById('wsFrameCounter').textContent = `>_ ${appState.frameCount} WebSocket frames`;
-
-      // Payout
-      const payout = appState.payoutsByAsset[appState.selectedAsset];
-      document.getElementById('assetPayoutLabel').textContent = payout
-        ? `Asset: ${pairLabel} (${payout}% Payout)`
-        : `Asset: ${pairLabel} (Live)`;
-
-      // Candles & Live Price
-      const candles = appState.candlesByAsset[appState.selectedAsset] || [];
-      document.getElementById('miniChartCandleCount').textContent = `${candles.length} candles`;
-
-      const latestPrice = appState.latestPriceByAsset[appState.selectedAsset];
-      document.getElementById('livePriceDisplay').textContent = latestPrice !== undefined
-        ? Number(latestPrice).toFixed(5)
-        : '--.-----';
-
-      // Overlays
-      document.getElementById('miniChartEmptyOverlay').classList.toggle('hidden', candles.length > 0);
-      document.getElementById('fullChartEmptyOverlay').classList.toggle('hidden', candles.length > 0);
-
-      // Update indicators & charts
-      updateIndicatorsDisplay(candles);
-      resizeAndRenderCharts();
-      renderHistoryTable();
-      updateTelegramStatusUI();
-    }
-
-    function showToast(msg, type = 'info') {
-      const banner = document.getElementById('toastBanner');
-      const text = document.getElementById('toastText');
-      text.textContent = msg;
-      banner.classList.remove('hidden', 'bg-emerald-950/90', 'border-emerald-500/50', 'text-emerald-200', 'bg-red-950/90', 'border-red-500/50', 'text-red-200', 'bg-slate-900/95', 'border-slate-700', 'text-slate-200');
-      if (type === 'success') {
-        banner.classList.add('bg-emerald-950/90', 'border-emerald-500/50', 'text-emerald-200');
-      } else if (type === 'error') {
-        banner.classList.add('bg-red-950/90', 'border-red-500/50', 'text-red-200');
-      } else {
-        banner.classList.add('bg-slate-900/95', 'border-slate-700', 'text-slate-200');
-      }
-      clearTimeout(window._toastTimeout);
-      window._toastTimeout = setTimeout(hideToast, 4500);
-    }
-
-    function hideToast() {
-      document.getElementById('toastBanner').classList.add('hidden');
-    }
-
-    // ============================================================================
-    // REAL POCKETOPTION WEBSOCKET CLIENT (Socket.IO EIO=4 Protocol)
-    // Matches AsyncWebSocketClient handshake: 0 -> 40 -> ssid -> 42["ps"]
-    // ============================================================================
-    function applyWsPreset() {
-      const preset = document.getElementById('wsPresetSelect').value;
-      if (preset !== 'custom') {
-        document.getElementById('wsUrlInput').value = preset;
-      }
-    }
-
-    function logWsFrame(direction, payload) {
-      const logBox = document.getElementById('wsRawLog');
-      const line = document.createElement('div');
-      const timeStr = new Date().toLocaleTimeString('en-GB', { hour12: false });
-      const text = typeof payload === 'string' ? payload : JSON.stringify(payload);
-      const clipped = text.length > 180 ? text.slice(0, 180) + '...' : text;
-      line.className = direction === 'IN' ? 'text-emerald-300' : direction === 'ERR' ? 'text-red-400' : 'text-sky-300';
-      line.textContent = `[${timeStr}] ${direction}: ${clipped}`;
-      logBox.appendChild(line);
-      while (logBox.children.length > 60) {
-        logBox.removeChild(logBox.firstChild);
-      }
-      logBox.scrollTop = logBox.scrollHeight;
-    }
-
-    function clearWsConsole() {
-      document.getElementById('wsRawLog').innerHTML = '';
-    }
-
-    function updateConnectionBadge(state, detail = '') {
-      const dot = document.getElementById('headerStatusDot');
-      const text = document.getElementById('headerStatusText');
-      const settingsBadge = document.getElementById('settingsWsBadge');
-
-      if (state === 'connected') {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot';
-        const latStr = appState.wsLatencyMs !== null ? ` (${(appState.wsLatencyMs / 1000).toFixed(2)}s latency)` : '';
-        text.className = 'text-[10.5px] font-medium text-emerald-400 truncate';
-        text.textContent = `WebSocket: Connected${latStr}`;
-        settingsBadge.className = 'text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
-        settingsBadge.textContent = 'CONNECTED';
-      } else if (state === 'connecting') {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse-dot';
-        text.className = 'text-[10.5px] font-medium text-amber-300 truncate';
-        text.textContent = 'WebSocket: Connecting...';
-        settingsBadge.className = 'text-[10px] font-bold px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300';
-        settingsBadge.textContent = 'CONNECTING';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-red-400';
-        text.className = 'text-[10.5px] font-medium text-slate-400 truncate';
-        text.textContent = detail || 'WebSocket: Disconnected (Use Bridge or Scan)';
-        settingsBadge.className = 'text-[10px] font-bold px-2 py-1 rounded-lg bg-red-500/20 text-red-400';
-        settingsBadge.textContent = 'DISCONNECTED';
-      }
-    }
-      const apiKey = (appState.settings.geminiKey || "").trim();
-      const model = (appState.settings.geminiModel || DEFAULT_GEMINI_MODEL).trim();
-
-      if (!apiKey) {
-        showToast('Antre epi sove kle Gemini API ou nan onglet WebSocket Settings anvan w jenere siyal.', 'error');
-        btn.disabled = false;
-        spinner.classList.add('hidden');
-        btnText.textContent = 'NEW SIGNAL';
-        return;
-      }
-
-      disconnectPocketWebSocket(true);
-      updateConnectionBadge('connecting');
-      logWsFrame('OUT', `Connecting to ${url}...`);
-
-      try {
-        const ws = new WebSocket(url);
-        ws.binaryType = 'arraybuffer';
-        appState.ws = ws;
-
-        ws.onopen = () => {
-          appState.wsConnected = true;
-          updateConnectionBadge('connected');
-          logWsFrame('IN', 'Socket opened. Waiting for Socket.IO handshake (0)...');
-          showToast('Koneksyon WebSocket ouvri!', 'success');
-
-          // Start PocketOption periodic ping loop: 42["ps"]
-          appState.wsPingTimer = setInterval(() => {
-            if (appState.ws && appState.ws.readyState === WebSocket.OPEN) {
-              appState.lastPingSentAt = performance.now();
-              appState.ws.send('42["ps"]');
-            }
-          }, 20000);
-        };
-
-        ws.onmessage = async (event) => {
-          appState.frameCount++;
-          if (appState.lastPingSentAt > 0) {
-            appState.wsLatencyMs = Math.max(10, performance.now() - appState.lastPingSentAt);
-            appState.lastPingSentAt = 0;
-          }
-
-          let raw = event.data;
-          if (raw instanceof ArrayBuffer) {
-            raw = new TextDecoder('utf-8').decode(raw);
-          }
-
-          logWsFrame('IN', raw);
-          handleIncomingSocketIoFrame(raw, ssid);
-          syncAllViews();
-        };
-
-        ws.onerror = () => {
-          logWsFrame('ERR', 'WebSocket error (Browser CORS/Origin restriction or unreachable host).');
-          showToast('Erè WebSocket: Sèvè a rejte koneksyon dirèk navigatè a oswa URL la pa reponn. Sèvi ak Bridge lokal (ws://localhost:8765) oswa Scan Grafik.', 'error');
-        };
-
-        ws.onclose = (ev) => {
-          appState.wsConnected = false;
-          clearInterval(appState.wsPingTimer);
-          updateConnectionBadge('disconnected', `WebSocket: Closed (${ev.code})`);
-          logWsFrame('ERR', `Connection closed (code ${ev.code})`);
-        };
-      } catch (err) {
-        updateConnectionBadge('disconnected');
-        logWsFrame('ERR', err.message);
-        showToast(`Erè koneksyon: ${err.message}`, 'error');
-      }
-    }
-
-    function disconnectPocketWebSocket(silent = false) {
-      clearInterval(appState.wsPingTimer);
-      if (appState.ws) {
-        try { appState.ws.close(); } catch {}
-        appState.ws = null;
-      }
-      appState.wsConnected = false;
-      updateConnectionBadge('disconnected');
-      if (!silent) showToast('WebSocket dekonekte.', 'info');
-    }
-
-    function handleIncomingSocketIoFrame(msg, ssid) {
-      if (typeof msg !== 'string') return;
-
-      // 1. Socket.IO Engine initial handshake ("0{...sid...}") -> respond "40"
-      if (msg.startsWith('0') && msg.includes('sid')) {
-        if (appState.ws?.readyState === WebSocket.OPEN) {
-          appState.ws.send('40');
-          logWsFrame('OUT', '40');
-        }
-        return;
-      }
-
-      // 2. Engine.IO Ping ("2") -> respond Pong ("3")
-      if (msg === '2') {
-        if (appState.ws?.readyState === WebSocket.OPEN) {
-          appState.ws.send('3');
-          logWsFrame('OUT', '3');
-        }
-        return;
-      }
-
-      // 3. Socket.IO Namespace Connected ("40{...sid...}") -> send SSID auth & subscribe
-      if (msg.startsWith('40')) {
-        if (ssid && appState.ws?.readyState === WebSocket.OPEN) {
-          const formattedSsid = ssid.startsWith('42') ? ssid : `42["auth",{"session":${JSON.stringify(ssid)},"isDemo":1,"uid":0,"platform":2}]`;
-          appState.ws.send(formattedSsid);
-          logWsFrame('OUT', '42["auth", ...SSID...]');
-        }
-        requestAssetSubscription(appState.selectedAsset, appState.timeframeSec);
-        return;
-      }
-
-      // 4. Socket.IO Binary/JSON Event ("451-[...]" or "42[...]")
-      if (msg.startsWith('451-[') || msg.startsWith('42[')) {
-        const jsonStr = msg.startsWith('451-[') ? msg.slice(4) : msg.slice(2);
+      // Save safe state (excludes sensitive tokens/keys unless needed, or stores local preferences)
+      function persistState() {
         try {
-          const parsed = JSON.parse(jsonStr);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            handlePocketEvent(parsed[0], parsed[1]);
-          }
-        } catch (e) {
-          // Ignore non-JSON control frames
+          const payload = {
+            activeTab: state.activeTab,
+            chartViewMode: state.chartViewMode,
+            connectionMode: state.connectionMode,
+            balance: state.balance,
+            candles: state.candles.slice(-300),
+            latestSignal: state.latestSignal,
+            history: state.history.slice(0, 60),
+            settings: {
+              ...state.settings,
+              geminiApiKey: state.settings.geminiApiKey,
+              tgBotToken: state.settings.tgBotToken,
+            },
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          appendActivityLog('STORAGE', `Could not save state: ${err.message}`, 'warn');
         }
-        return;
       }
 
-      // 5. Raw JSON payload (from local bridge or binary decoded frame: balance, payouts [[5,...]], or candles)
-      if (msg.startsWith('{') || msg.startsWith('[')) {
+      function loadState() {
         try {
-          const data = JSON.parse(msg);
-          // Payouts list [[5, "EURUSD_otc", ...], ...]
-          if (Array.isArray(data) && Array.isArray(data[0]) && data[0][0] === 5) {
-            data.forEach(item => {
-              if (item[1] && typeof item[5] === 'number') {
-                appState.payoutsByAsset[item[1]] = item[5];
-              }
-            });
-          } else if (data && typeof data.balance === 'number') {
-            appState.settings.balance = data.balance;
-            appState.settings.accountType = data.isDemo === 0 ? 'REAL' : 'DEMO';
-            savePersistedSettings();
-          } else if (data && data.symbol && Array.isArray(data.candles)) {
-            appState.candlesByAsset[data.symbol] = data.candles;
-            if (data.candles.length > 0) {
-              appState.latestPriceByAsset[data.symbol] = data.candles[data.candles.length - 1].close;
-            }
-            savePersistedCandles();
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed.activeTab) state.activeTab = parsed.activeTab;
+          if (parsed.chartViewMode) state.chartViewMode = parsed.chartViewMode;
+          if (parsed.connectionMode) state.connectionMode = parsed.connectionMode;
+          if (typeof parsed.balance === 'number' && !Number.isNaN(parsed.balance)) {
+            state.balance = parsed.balance;
           }
-        } catch {}
+          if (Array.isArray(parsed.candles)) state.candles = parsed.candles;
+          if (parsed.latestSignal) state.latestSignal = parsed.latestSignal;
+          if (Array.isArray(parsed.history)) state.history = parsed.history;
+          if (parsed.settings && typeof parsed.settings === 'object') {
+            state.settings = {
+              ...state.settings,
+              ...parsed.settings,
+              geminiModel: parsed.settings.geminiModel || 'gemini-3.1-flash-lite',
+              assetSymbol: parsed.settings.assetSymbol || 'EURUSD_otc',
+              timeframe: Number(parsed.settings.timeframe) || 60,
+            };
+          }
+        } catch (err) {
+          appendActivityLog('STORAGE', `Error loading saved state: ${err.message}`, 'warn');
+        }
       }
-    }
 
-    function requestAssetSubscription(asset, periodSec) {
-      if (!appState.ws || appState.ws.readyState !== WebSocket.OPEN) return;
-      // Standard PocketOption stream & history subscription commands
-      const subCmd = `42["changeSymbol",{"asset":${JSON.stringify(asset)},"period":${periodSec}}]`;
-      const histCmd = `42["loadHistoryPeriod",{"asset":${JSON.stringify(asset)},"period":${periodSec},"time":${Math.floor(Date.now() / 1000)},"offset":100}]`;
-      appState.ws.send(subCmd);
-      appState.ws.send(histCmd);
-      logWsFrame('OUT', subCmd);
-    }
+      function hydrateInputsFromState() {
+        if ($('geminiApiKeyInput')) $('geminiApiKeyInput').value = state.settings.geminiApiKey || '';
+        if ($('geminiModelSelect')) $('geminiModelSelect').value = state.settings.geminiModel || 'gemini-3.1-flash-lite';
+        if ($('bridgeWsUrlInput')) $('bridgeWsUrlInput').value = state.settings.bridgeWsUrl || '';
+        if ($('ssidInput')) $('ssidInput').value = state.settings.ssid || '';
+        if ($('assetSymbolInput')) $('assetSymbolInput').value = state.settings.assetSymbol || 'EURUSD_otc';
+        if ($('timeframeSelect')) $('timeframeSelect').value = String(state.settings.timeframe || 60);
+        if ($('manualRealBalanceInput') && state.balance !== null) {
+          $('manualRealBalanceInput').value = String(state.balance);
+        }
+        if ($('tgBotTokenInput')) $('tgBotTokenInput').value = state.settings.tgBotToken || '';
+        if ($('tgChatIdInput')) $('tgChatIdInput').value = state.settings.tgChatId || '';
+        syncTelegramToggleUi();
+      }
 
-    function handlePocketEvent(eventName, payload) {
-      if (eventName === 'successauth') {
-        showToast('Otantifikasyon SSID reyisi sou PocketOption!', 'success');
-        requestAssetSubscription(appState.selectedAsset, appState.timeframeSec);
-      } else if (eventName === 'successupdateBalance' && payload && typeof payload.balance === 'number') {
-        appState.settings.balance = payload.balance;
-        savePersistedSettings();
-      } else if (eventName === 'updateStream' && Array.isArray(payload)) {
-        // Format: [["EURUSD_otc", timestamp, price], ...]
-        payload.forEach(tick => {
-          if (Array.isArray(tick) && tick.length >= 3) {
-            const [sym, ts, price] = tick;
-            ingestRealTick(sym, Number(ts), Number(price));
+      // =========================================================================
+      // TOP BAR & TAB SWITCHING
+      // =========================================================================
+      function renderTopBar() {
+        const badge = $('headerStatusBadge');
+        const dot = $('headerStatusDot');
+        const txt = $('headerStatusText');
+        const balEl = $('headerBalanceText');
+
+        if (txt) txt.textContent = state.connectionMode;
+        if (balEl) {
+          balEl.textContent =
+            state.balance !== null && !Number.isNaN(Number(state.balance))
+              ? `$${Number(state.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+              : '--';
+        }
+
+        if (badge && dot) {
+          badge.classList.remove(
+            'bg-slate-800', 'text-slate-300', 'border-slate-700/80',
+            'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/40',
+            'bg-violetglow/20', 'text-purple-200', 'border-violetglow/40',
+            'bg-electric/15', 'text-blue-200', 'border-electric/40'
+          );
+          dot.classList.remove('bg-slate-400', 'bg-emerald-400', 'bg-purple-400', 'bg-blue-400');
+
+          if (state.connectionMode === 'Bridge Connected') {
+            badge.classList.add('bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/40');
+            dot.classList.add('bg-emerald-400');
+          } else if (state.connectionMode === 'Chart Scan Mode') {
+            badge.classList.add('bg-violetglow/20', 'text-purple-200', 'border-violetglow/40');
+            dot.classList.add('bg-purple-400');
+          } else if (state.connectionMode === 'CSV Loaded') {
+            badge.classList.add('bg-electric/15', 'text-blue-200', 'border-electric/40');
+            dot.classList.add('bg-blue-400');
+          } else {
+            badge.classList.add('bg-slate-800', 'text-slate-300', 'border-slate-700/80');
+            dot.classList.add('bg-slate-400');
+          }
+        }
+      }
+
+      function switchTab(tabName) {
+        const validTabs = ['chart', 'signals', 'telegram', 'settings'];
+        const target = validTabs.includes(tabName) ? tabName : 'chart';
+        state.activeTab = target;
+
+        validTabs.forEach((t) => {
+          const panel = $(`tabPanel-${t}`);
+          const navBtn = $(`navTab-${t}`);
+          if (panel) {
+            panel.classList.toggle('hidden', t !== target);
+          }
+          if (navBtn) {
+            if (t === target) {
+              navBtn.className =
+                'flex flex-col items-center justify-center py-1.5 rounded-xl bg-electric/15 text-blue-300 border border-electric/35 transition';
+            } else {
+              navBtn.className =
+                'flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition';
+            }
           }
         });
-      } else if ((eventName === 'loadHistoryPeriod' || eventName === 'updateHistoryNew') && payload) {
-        const sym = payload.asset || appState.selectedAsset;
-        const rawCandles = payload.candles || payload.history || (Array.isArray(payload) ? payload : []);
-        if (Array.isArray(rawCandles) && rawCandles.length > 0) {
-          const normalized = rawCandles.map(c => {
-            if (Array.isArray(c)) {
-              // [time, open, close, high, low] or [time, open, high, low, close]
-              return { time: c[0], open: Number(c[1]), high: Number(c[3]), low: Number(c[4]), close: Number(c[2]) };
-            }
-            return { time: c.time, open: Number(c.open), high: Number(c.high), low: Number(c.low), close: Number(c.close) };
-          }).filter(c => !isNaN(c.close));
-          if (normalized.length > 0) {
-            appState.candlesByAsset[sym] = normalized;
-            appState.latestPriceByAsset[sym] = normalized[normalized.length - 1].close;
-            savePersistedCandles();
+
+        persistState();
+        appendActivityLog('UI', `Switched to ${target.toUpperCase()} tab`);
+        if (target === 'chart') {
+          setTimeout(renderCandlesCanvas, 20);
+        }
+      }
+
+      // =========================================================================
+      // TECHNICAL INDICATORS (RSI 14, EMA 9/21, MACD 12/26/9)
+      // =========================================================================
+      function computeEmaSeries(values, period) {
+        if (!Array.isArray(values) || values.length < period) return [];
+        const k = 2 / (period + 1);
+        const series = [];
+        let sum = 0;
+        for (let i = 0; i < period; i++) sum += values[i];
+        let ema = sum / period;
+        series.push(ema);
+        for (let i = period; i < values.length; i++) {
+          ema = values[i] * k + ema * (1 - k);
+          series.push(ema);
+        }
+        return series;
+      }
+
+      function computeRsi14(closes) {
+        if (!Array.isArray(closes) || closes.length < 15) return null;
+        let gains = 0;
+        let losses = 0;
+        for (let i = 1; i <= 14; i++) {
+          const diff = closes[i] - closes[i - 1];
+          if (diff >= 0) gains += diff;
+          else losses += Math.abs(diff);
+        }
+        let avgGain = gains / 14;
+        let avgLoss = losses / 14;
+
+        for (let i = 15; i < closes.length; i++) {
+          const diff = closes[i] - closes[i - 1];
+          const gain = diff > 0 ? diff : 0;
+          const loss = diff < 0 ? Math.abs(diff) : 0;
+          avgGain = (avgGain * 13 + gain) / 14;
+          avgLoss = (avgLoss * 13 + loss) / 14;
+        }
+
+        if (avgLoss === 0) return 100;
+        const rs = avgGain / avgLoss;
+        return Number((100 - 100 / (1 + rs)).toFixed(2));
+      }
+
+      function computeMacd(closes) {
+        if (!Array.isArray(closes) || closes.length < 26) return null;
+        const ema12 = computeEmaSeries(closes, 12);
+        const ema26 = computeEmaSeries(closes, 26);
+        // Align lengths from end
+        const macdSeries = [];
+        const offset = ema12.length - ema26.length;
+        for (let i = 0; i < ema26.length; i++) {
+          macdSeries.push(ema12[i + offset] - ema26[i]);
+        }
+        if (macdSeries.length < 9) {
+          return { macd: macdSeries[macdSeries.length - 1], signal: null, histogram: null };
+        }
+        const signalSeries = computeEmaSeries(macdSeries, 9);
+        const macdVal = macdSeries[macdSeries.length - 1];
+        const sigVal = signalSeries[signalSeries.length - 1];
+        const histVal = macdVal - sigVal;
+        return {
+          macd: Number(macdVal.toFixed(6)),
+          signal: Number(sigVal.toFixed(6)),
+          histogram: Number(histVal.toFixed(6)),
+        };
+      }
+
+      function getIndicatorsSnapshot() {
+        const closes = state.candles
+          .map((c) => Number(c.close))
+          .filter((n) => typeof n === 'number' && !Number.isNaN(n));
+
+        const rsi = computeRsi14(closes);
+        const ema9Series = computeEmaSeries(closes, 9);
+        const ema21Series = computeEmaSeries(closes, 21);
+        const ema9 = ema9Series.length ? Number(ema9Series[ema9Series.length - 1].toFixed(5)) : null;
+        const ema21 = ema21Series.length ? Number(ema21Series[ema21Series.length - 1].toFixed(5)) : null;
+        const macdObj = computeMacd(closes);
+
+        return {
+          closeCount: closes.length,
+          lastClose: closes.length ? closes[closes.length - 1] : null,
+          rsi,
+          ema9,
+          ema21,
+          macd: macdObj ? macdObj.macd : null,
+          macdSignal: macdObj ? macdObj.signal : null,
+          macdHist: macdObj ? macdObj.histogram : null,
+        };
+      }
+
+      function renderIndicators() {
+        const snap = getIndicatorsSnapshot();
+        if ($('indicatorCandleCount')) {
+          $('indicatorCandleCount').textContent = `${snap.closeCount} closes`;
+        }
+
+        // RSI
+        if ($('realRsiValue')) {
+          $('realRsiValue').textContent = snap.rsi !== null ? snap.rsi.toFixed(2) : 'N/A';
+        }
+        if ($('realRsiHint')) {
+          if (snap.rsi === null) {
+            $('realRsiHint').textContent = 'Need 15+ real candles';
+          } else if (snap.rsi >= 70) {
+            $('realRsiHint').textContent = 'Overbought (>=70)';
+          } else if (snap.rsi <= 30) {
+            $('realRsiHint').textContent = 'Oversold (<=30)';
+          } else {
+            $('realRsiHint').textContent = 'Neutral range';
+          }
+        }
+
+        // EMA 9 / 21
+        if ($('realEmaValue')) {
+          $('realEmaValue').textContent =
+            snap.ema9 !== null && snap.ema21 !== null
+              ? `${snap.ema9.toFixed(5)} / ${snap.ema21.toFixed(5)}`
+              : 'N/A';
+        }
+        if ($('realEmaHint')) {
+          if (snap.ema9 === null || snap.ema21 === null) {
+            $('realEmaHint').textContent = 'Need 21+ real candles';
+          } else {
+            $('realEmaHint').textContent = snap.ema9 >= snap.ema21 ? 'EMA9 >= EMA21' : 'EMA9 < EMA21';
+          }
+        }
+
+        // MACD
+        if ($('realMacdValue')) {
+          $('realMacdValue').textContent = snap.macd !== null ? String(snap.macd) : 'N/A';
+        }
+        if ($('realMacdHint')) {
+          if (snap.macd === null) {
+            $('realMacdHint').textContent = 'Need 26+ real candles';
+          } else if (snap.macdHist !== null) {
+            $('realMacdHint').textContent = `Hist: ${snap.macdHist}`;
+          } else {
+            $('realMacdHint').textContent = 'MACD line computed';
           }
         }
       }
-    }
 
-    function ingestRealTick(symbol, timestampSec, price) {
-      if (!symbol || isNaN(price)) return;
-      appState.latestPriceByAsset[symbol] = price;
-      if (!appState.candlesByAsset[symbol]) {
-        appState.candlesByAsset[symbol] = [];
-      }
-      const candles = appState.candlesByAsset[symbol];
-      const bucket = Math.floor(timestampSec / appState.timeframeSec) * appState.timeframeSec;
-      const last = candles[candles.length - 1];
+      // =========================================================================
+      // REAL CANDLES & CHART IMAGE RENDERING
+      // =========================================================================
+      function setChartViewMode(mode) {
+        state.chartViewMode = mode === 'image' ? 'image' : 'candles';
+        const candlesBtn = $('viewModeCandlesBtn');
+        const imgBtn = $('viewModeImageBtn');
+        const candleBox = $('candleChartContainer');
+        const imgBox = $('chartImageContainer');
 
-      if (last && last.time === bucket) {
-        last.high = Math.max(last.high, price);
-        last.low = Math.min(last.low, price);
-        last.close = price;
-      } else {
-        candles.push({
-          time: bucket,
-          open: price,
-          high: price,
-          low: price,
-          close: price
-        });
-        if (candles.length > 200) candles.shift();
-      }
-      savePersistedCandles();
-    }
+        if (candlesBtn && imgBtn) {
+          if (state.chartViewMode === 'candles') {
+            candlesBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold bg-electric text-white transition';
+            imgBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+          } else {
+            imgBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold bg-violetglow text-white transition';
+            candlesBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+          }
+        }
 
-    // ============================================================================
-    // REAL CSV / OHLC IMPORTER (NO FAKE DATA)
-    // ============================================================================
-    function openCsvModal() {
-      document.getElementById('csvModal').classList.remove('hidden');
-    }
+        if (candleBox) candleBox.classList.toggle('hidden', state.chartViewMode !== 'candles');
+        if (imgBox) imgBox.classList.toggle('hidden', state.chartViewMode !== 'image');
 
-    function closeCsvModal() {
-      document.getElementById('csvModal').classList.add('hidden');
-    }
-
-    function importRealOhlcData() {
-      const raw = document.getElementById('csvPasteArea').value.trim();
-      if (!raw) {
-        showToast('Kole done CSV oswa JSON OHLC reyèl anvan.', 'error');
-        return;
+        renderChartImagePreview();
+        if (state.chartViewMode === 'candles') {
+          setTimeout(renderCandlesCanvas, 15);
+        }
+        persistState();
       }
 
-      let parsedCandles = [];
-      try {
-        if (raw.startsWith('[')) {
-          const arr = JSON.parse(raw);
-          parsedCandles = arr.map((c, idx) => ({
-            time: Number(c.time || c.timestamp || idx),
-            open: Number(c.open),
-            high: Number(c.high),
-            low: Number(c.low),
-            close: Number(c.close)
-          }));
+      function renderChartImagePreview() {
+        const img = $('chartPreviewImg');
+        const empty = $('chartImageEmptyState');
+        if (!img || !empty) return;
+        if (state.chartImageDataUrl) {
+          img.src = state.chartImageDataUrl;
+          img.classList.remove('hidden');
+          empty.classList.add('hidden');
         } else {
-          const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
-          lines.forEach((line, idx) => {
-            const cols = line.split(/[,;\t]+/).map(s => s.trim());
-            if (cols.length >= 5 && !isNaN(Number(cols[1]))) {
-              parsedCandles.push({
-                time: isNaN(Number(cols[0])) ? idx : Number(cols[0]),
-                open: Number(cols[1]),
-                high: Number(cols[2]),
-                low: Number(cols[3]),
-                close: Number(cols[4])
+          img.removeAttribute('src');
+          img.classList.add('hidden');
+          empty.classList.remove('hidden');
+        }
+      }
+
+      function renderCandlesCanvas() {
+        const canvas = $('realCandlesCanvas');
+        const overlay = $('candleEmptyOverlay');
+        if (!canvas) return;
+
+        const hasCandles = Array.isArray(state.candles) && state.candles.length > 0;
+        if (overlay) overlay.classList.toggle('hidden', hasCandles);
+
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(240, Math.floor(rect.width || canvas.parentElement?.clientWidth || 360));
+        const height = Math.max(160, Math.floor(rect.height || canvas.parentElement?.clientHeight || 230));
+        const dpr = window.devicePixelRatio || 1;
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        ctx.fillStyle = '#06070B';
+        ctx.fillRect(0, 0, width, height);
+
+        // Subtle grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.lineWidth = 1;
+        for (let r = 1; r <= 4; r++) {
+          const y = (height / 5) * r;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+
+        if (!hasCandles) return;
+
+        const visible = state.candles.slice(-60);
+        let minLow = Infinity;
+        let maxHigh = -Infinity;
+        for (const c of visible) {
+          if (c.low < minLow) minLow = c.low;
+          if (c.high > maxHigh) maxHigh = c.high;
+        }
+        if (!Number.isFinite(minLow) || !Number.isFinite(maxHigh)) return;
+        if (minLow === maxHigh) {
+          minLow -= 0.0005;
+          maxHigh += 0.0005;
+        }
+        const pad = (maxHigh - minLow) * 0.1;
+        minLow -= pad;
+        maxHigh += pad;
+
+        const padLeft = 8;
+        const padRight = 56;
+        const padTop = 10;
+        const padBottom = 14;
+        const plotW = Math.max(40, width - padLeft - padRight);
+        const plotH = Math.max(40, height - padTop - padBottom);
+
+        const yForPrice = (price) => {
+          const ratio = (price - minLow) / (maxHigh - minLow);
+          return padTop + (1 - ratio) * plotH;
+        };
+
+        const step = plotW / visible.length;
+        const bodyWidth = Math.max(2, Math.min(14, step * 0.65));
+
+        visible.forEach((c, idx) => {
+          const x = padLeft + idx * step + step * 0.5;
+          const isBull = c.close >= c.open;
+          const color = isBull ? '#22C55E' : '#EF4444';
+
+          const yHigh = yForPrice(c.high);
+          const yLow = yForPrice(c.low);
+          const yOpen = yForPrice(c.open);
+          const yClose = yForPrice(c.close);
+
+          // Wick
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(x, yHigh);
+          ctx.lineTo(x, yLow);
+          ctx.stroke();
+
+          // Body
+          const top = Math.min(yOpen, yClose);
+          const h = Math.max(2, Math.abs(yClose - yOpen));
+          ctx.fillStyle = color;
+          ctx.fillRect(x - bodyWidth / 2, top, bodyWidth, h);
+        });
+
+        // Last price marker
+        const lastPrice = visible[visible.length - 1].close;
+        const yLast = yForPrice(lastPrice);
+        ctx.strokeStyle = 'rgba(234, 179, 8, 0.7)';
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yLast);
+        ctx.lineTo(width - padRight, yLast);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#1E293B';
+        ctx.fillRect(width - padRight + 2, yLast - 9, padRight - 4, 18);
+        ctx.fillStyle = '#FACC15';
+        ctx.font = '600 9.5px "JetBrains Mono", monospace';
+        ctx.fillText(Number(lastPrice).toFixed(5), width - padRight + 5, yLast + 3);
+      }
+
+      // =========================================================================
+      // REAL OHLC CSV / JSON PARSER & IMAGE UPLOAD HANDLERS
+      // =========================================================================
+      function parseRealOhlcText(rawText) {
+        const trimmed = (rawText || '').trim();
+        if (!trimmed) {
+          throw new Error('OHLC input is empty.');
+        }
+
+        const parsed = [];
+
+        if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+          const jsonVal = JSON.parse(trimmed);
+          const rows = Array.isArray(jsonVal)
+            ? jsonVal
+            : Array.isArray(jsonVal.candles)
+            ? jsonVal.candles
+            : [];
+          rows.forEach((row, index) => {
+            if (!row || typeof row !== 'object') return;
+            const open = Number(row.open ?? row.o);
+            const high = Number(row.high ?? row.h);
+            const low = Number(row.low ?? row.l);
+            const close = Number(row.close ?? row.c);
+            const timeRaw = Number(row.time ?? row.timestamp ?? index);
+            if ([open, high, low, close].every((n) => typeof n === 'number' && !Number.isNaN(n))) {
+              parsed.push({
+                time: Number.isNaN(timeRaw) ? index : timeRaw,
+                open,
+                high: Math.max(high, open, close),
+                low: Math.min(low, open, close),
+                close,
               });
             }
           });
+        } else {
+          const lines = trimmed.split(/\r?\n/);
+          lines.forEach((line, index) => {
+            const clean = line.trim();
+            if (!clean) return;
+            const parts = clean.split(/[,;\t]+/).map((s) => s.trim());
+            // Skip header row if non-numeric OHLC
+            if (parts.length >= 5) {
+              const tVal = Number(parts[0]);
+              const oVal = Number(parts[1]);
+              const hVal = Number(parts[2]);
+              const lVal = Number(parts[3]);
+              const cVal = Number(parts[4]);
+              if ([oVal, hVal, lVal, cVal].every((n) => typeof n === 'number' && !Number.isNaN(n))) {
+                parsed.push({
+                  time: Number.isNaN(tVal) ? index : tVal,
+                  open: oVal,
+                  high: Math.max(hVal, oVal, cVal),
+                  low: Math.min(lVal, oVal, cVal),
+                  close: cVal,
+                });
+              }
+            } else if (parts.length === 4) {
+              const oVal = Number(parts[0]);
+              const hVal = Number(parts[1]);
+              const lVal = Number(parts[2]);
+              const cVal = Number(parts[3]);
+              if ([oVal, hVal, lVal, cVal].every((n) => typeof n === 'number' && !Number.isNaN(n))) {
+                parsed.push({
+                  time: index,
+                  open: oVal,
+                  high: Math.max(hVal, oVal, cVal),
+                  low: Math.min(lVal, oVal, cVal),
+                  close: cVal,
+                });
+              }
+            }
+          });
         }
-      } catch (e) {
-        showToast('Fòma CSV/JSON pa valab.', 'error');
-        return;
+
+        if (!parsed.length) {
+          throw new Error('No valid OHLC rows found. Expected timestamp,open,high,low,close or JSON array.');
+        }
+        return parsed;
       }
 
-      parsedCandles = parsedCandles.filter(c => !isNaN(c.open) && !isNaN(c.high) && !isNaN(c.low) && !isNaN(c.close));
-      if (parsedCandles.length === 0) {
-        showToast('Okenn liy OHLC valid pa jwenn.', 'error');
-        return;
+      function applyRealCandles(newCandles, sourceLabel) {
+        state.candles = newCandles;
+        state.connectionMode = 'CSV Loaded';
+        if ($('chartSourceSummary')) {
+          $('chartSourceSummary').textContent = `Source: ${sourceLabel} (${state.candles.length} real candles)`;
+        }
+        renderTopBar();
+        renderIndicators();
+        setChartViewMode('candles');
+        renderCandlesCanvas();
+        persistState();
+        setBanner(`Loaded ${state.candles.length} real candles (${sourceLabel}).`, 'success');
+        appendActivityLog('OHLC', `Loaded ${state.candles.length} real candles from ${sourceLabel}`, 'success');
       }
 
-      appState.candlesByAsset[appState.selectedAsset] = parsedCandles;
-      appState.latestPriceByAsset[appState.selectedAsset] = parsedCandles[parsedCandles.length - 1].close;
-      savePersistedCandles();
-      closeCsvModal();
-      syncAllViews();
-      showToast(`${parsedCandles.length} bouji reyèl chaje pou ${formatAssetLabel(appState.selectedAsset)}!`, 'success');
-    }
-
-    // ============================================================================
-    // REAL CHART CAMERA / SCREENSHOT SCANNER (GEMINI VISION INPUT)
-    // ============================================================================
-    function handleChartImageSelected(e) {
-      const file = e.target.files?.[0];
-      if (file) processChartImageFile(file);
-    }
-
-    function processChartImageFile(file) {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          // Compress image cleanly on offscreen canvas for fast API upload
-          const maxDim = 1024;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      function handleChartImageFile(file, sourceTag) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = String(ev.target?.result || '');
+          if (!dataUrl.startsWith('data:')) {
+            setBanner('Could not read selected image file.', 'error');
+            appendActivityLog('IMAGE', 'Failed to read image data URL', 'error');
+            return;
           }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
+          const commaIdx = dataUrl.indexOf(',');
+          const headerPart = dataUrl.slice(5, commaIdx); // e.g. image/png;base64
+          const mime = headerPart.split(';')[0] || 'image/jpeg';
+          const base64 = dataUrl.slice(commaIdx + 1);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-          appState.scannedImageBase64 = dataUrl.split(',')[1];
-          appState.scannedImageMime = 'image/jpeg';
+          state.chartImageDataUrl = dataUrl;
+          state.chartImageBase64 = base64;
+          state.chartImageMime = mime;
+          state.connectionMode = 'Chart Scan Mode';
 
-          document.getElementById('scannedImageThumb').src = dataUrl;
-          document.getElementById('scannedImagePreviewBox').classList.remove('hidden');
-          showToast('Foto grafik la pare! Peze NEW SIGNAL pou Gemini analize l.', 'success');
+          if ($('chartSourceSummary')) {
+            $('chartSourceSummary').textContent = `Source: ${sourceTag} (${file.name || 'chart image'})`;
+          }
+
+          renderTopBar();
+          renderChartImagePreview();
+          setChartViewMode('image');
+          persistState();
+          setBanner(`Chart image loaded (${file.name || 'image'}). Press "Analyze Chart with Gemini" or "New Signal".`, 'success');
+          appendActivityLog('IMAGE', `Loaded ${sourceTag}: ${file.name || 'image'} (${mime})`, 'success');
         };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearScannedImage() {
-      appState.scannedImageBase64 = null;
-      appState.scannedImageMime = null;
-      document.getElementById('scannedImagePreviewBox').classList.add('hidden');
-      document.getElementById('chartImageInput').value = '';
-    }
-
-    // ============================================================================
-    // REAL TECHNICAL INDICATORS ENGINE (RSI 14, EMA 9/21, MACD 12/26/9)
-    // ============================================================================
-    function calculateIndicators(candles) {
-      if (!candles || candles.length < 5) {
-        return null;
+        reader.onerror = () => {
+          setBanner('Error reading chart image file.', 'error');
+          appendActivityLog('IMAGE', 'FileReader error while loading image', 'error');
+        };
+        reader.readAsDataURL(file);
       }
-      const closes = candles.map(c => c.close);
 
-      // EMA helper
-      const calcEma = (arr, period) => {
-        const k = 2 / (period + 1);
-        let ema = arr[0];
-        const out = [ema];
-        for (let i = 1; i < arr.length; i++) {
-          ema = arr[i] * k + ema * (1 - k);
-          out.push(ema);
+      // =========================================================================
+      // GEMINI API ('gemini-3.1-flash-lite') REAL SIGNAL ENGINE
+      // =========================================================================
+      async function requestGeminiSignal(preferImageContext) {
+        if (isAnalyzingSignal) {
+          setBanner('Gemini analysis is already in progress...', 'warn');
+          return;
         }
-        return out;
-      };
 
-      const ema9Arr = calcEma(closes, 9);
-      const ema21Arr = calcEma(closes, 21);
-      const ema12Arr = calcEma(closes, 12);
-      const ema26Arr = calcEma(closes, 26);
+        const apiKey = (state.settings.geminiApiKey || '').trim();
+        if (!apiKey) {
+          setBanner('Missing Gemini API Key. Enter your key in Settings first.', 'error');
+          appendActivityLog('GEMINI', 'Blocked request: Gemini API Key is blank', 'error');
+          return;
+        }
 
-      const macdLine = ema12Arr.map((v, i) => v - ema26Arr[i]);
-      const signalLine = calcEma(macdLine, 9);
-      const lastIdx = closes.length - 1;
-      const macdVal = macdLine[lastIdx];
-      const macdHist = macdVal - signalLine[lastIdx];
+        const hasImage = Boolean(state.chartImageBase64 && state.chartImageMime);
+        const hasCandles = Array.isArray(state.candles) && state.candles.length > 0;
 
-      // RSI (14)
-      const period = Math.min(14, closes.length - 1);
-      let gains = 0;
-      let losses = 0;
-      for (let i = closes.length - period; i < closes.length; i++) {
-        const diff = closes[i] - closes[i - 1];
-        if (diff >= 0) gains += diff;
-        else losses -= diff;
-      }
-      const avgGain = gains / period;
-      const avgLoss = losses / period;
-      const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
-      const rsi = avgLoss === 0 ? 100 : 100 - (100 / (1 + rs));
+        if (!hasImage && !hasCandles) {
+          setBanner('No real data available. Import real OHLC candles or upload/capture a chart image first.', 'error');
+          appendActivityLog('GEMINI', 'Blocked request: No real candles or chart image loaded', 'error');
+          return;
+        }
 
-      return {
-        rsi: Number(rsi.toFixed(2)),
-        ema9: Number(ema9Arr[lastIdx].toFixed(5)),
-        ema21: Number(ema21Arr[lastIdx].toFixed(5)),
-        macd: Number(macdVal.toFixed(6)),
-        macdHist: Number(macdHist.toFixed(6)),
-        lastClose: closes[lastIdx]
-      };
-    }
+        isAnalyzingSignal = true;
+        const model = (state.settings.geminiModel || 'gemini-3.1-flash-lite').trim();
+        const asset = (state.settings.assetSymbol || 'EURUSD_otc').trim();
+        const tf = Number(state.settings.timeframe) || 60;
+        const indicators = getIndicatorsSnapshot();
 
-    function updateIndicatorsDisplay(candles) {
-      const ind = calculateIndicators(candles);
-      if (!ind) {
-        document.getElementById('indRsiVal').textContent = '--.--';
-        document.getElementById('indRsiState').textContent = 'Awaiting candles';
-        document.getElementById('indEmaVal').textContent = '-- / --';
-        document.getElementById('indEmaState').textContent = 'Awaiting candles';
-        document.getElementById('indMacdVal').textContent = '--.----';
-        document.getElementById('indMacdState').textContent = 'Awaiting candles';
-        return;
-      }
-
-      document.getElementById('indRsiVal').textContent = ind.rsi.toFixed(1);
-      const rsiStateEl = document.getElementById('indRsiState');
-      if (ind.rsi >= 70) {
-        rsiStateEl.textContent = 'Overbought (Bearish)';
-        rsiStateEl.className = 'text-[9.5px] text-red-400 mt-0.5 font-semibold';
-      } else if (ind.rsi <= 30) {
-        rsiStateEl.textContent = 'Oversold (Bullish)';
-        rsiStateEl.className = 'text-[9.5px] text-emerald-400 mt-0.5 font-semibold';
-      } else {
-        rsiStateEl.textContent = 'Neutral Zone';
-        rsiStateEl.className = 'text-[9.5px] text-slate-400 mt-0.5';
-      }
-
-      document.getElementById('indEmaVal').textContent = `${ind.ema9.toFixed(4)} / ${ind.ema21.toFixed(4)}`;
-      const emaStateEl = document.getElementById('indEmaState');
-      if (ind.ema9 > ind.ema21) {
-        emaStateEl.textContent = 'Bullish Cross';
-        emaStateEl.className = 'text-[9.5px] text-emerald-400 mt-0.5 font-semibold';
-      } else {
-        emaStateEl.textContent = 'Bearish Cross';
-        emaStateEl.className = 'text-[9.5px] text-red-400 mt-0.5 font-semibold';
-      }
-
-      document.getElementById('indMacdVal').textContent = ind.macd.toFixed(5);
-      const macdStateEl = document.getElementById('indMacdState');
-      if (ind.macdHist >= 0) {
-        macdStateEl.textContent = 'Bullish Momentum';
-        macdStateEl.className = 'text-[9.5px] text-emerald-400 mt-0.5 font-semibold';
-      } else {
-        macdStateEl.textContent = 'Bearish Divergence';
-        macdStateEl.className = 'text-[9.5px] text-red-400 mt-0.5 font-semibold';
-      }
-    }
-
-    // ============================================================================
-    // REAL GEMINI AI SIGNAL GENERATOR (gemini-3.1-flash-lite)
-    // ============================================================================
-    async function generateRealAISignal() {
-      const candles = appState.candlesByAsset[appState.selectedAsset] || [];
-      const hasCandles = candles.length >= 5;
-      const hasImage = !!appState.scannedImageBase64;
-
-      if (!hasCandles && !hasImage) {
-        showToast('Pa gen done reyèl ankò! Konekte WebSocket la, pran/chaje yon foto grafik, oswa enpòte CSV OHLC anvan.', 'error');
-        return;
-      }
-
-      const apiKey = (appState.settings.geminiKey || DEFAULT_GEMINI_KEY).trim();
-      const model = (appState.settings.geminiModel || DEFAULT_GEMINI_MODEL).trim();
-
-      const btn = document.getElementById('generateSignalBtn');
-      const spinner = document.getElementById('genBtnSpinner');
-      const btnText = document.getElementById('genBtnText');
-
-      btn.disabled = true;
-      spinner.classList.remove('hidden');
-      btnText.textContent = 'ANALYZING...';
-
-      try {
-        const pairLabel = formatAssetLabel(appState.selectedAsset);
-        const tfLabel = appState.timeframeSec >= 60 ? `${appState.timeframeSec / 60}m` : `${appState.timeframeSec}s`;
-        const indicators = hasCandles ? calculateIndicators(candles) : null;
-        const recentCandles = hasCandles ? candles.slice(-25) : [];
-
-        const systemInstruction = `You are a quantitative binary options technical analyst for PocketOption. Analyze ONLY the real market data or chart image provided. Do NOT invent fake prices. Return a strict JSON object with fields:
-- direction: either "BUY" or "SELL"
-- confidence: integer between 55 and 98
-- duration: string such as "${tfLabel}"
-- strikePrice: string representing the exact current price visible in the data or chart
-- indicatorsSummary: concise technical summary (e.g., "RSI Overbought (73), EMA Cross, MACD Bearish Divergence")`;
+        setBanner(`Sending real data to Gemini (${model})...`, 'info');
+        appendActivityLog('GEMINI', `Requesting signal for ${asset} (${tf}s) using ${model}`);
 
         const parts = [];
-        if (hasImage) {
-          parts.push({
-            text: `Analyze this real PocketOption candlestick chart image for ${pairLabel} (preferred duration ${tfLabel}). Identify the current price, candlestick momentum, support/resistance rejection, and whether the next immediate move is BUY (CALL) or SELL (PUT).`
-          });
+        const promptLines = [
+          `Analyze ONLY the real market evidence provided below for asset "${asset}" on timeframe "${tf}s".`,
+          'Never invent or guess fake prices. Respond strictly with valid JSON matching this schema:',
+          '{"direction":"BUY" | "SELL","confidence":number between 50 and 99,"strikePrice":string,"summary":string}',
+          `Computed indicators from real close prices (${indicators.closeCount} candles): RSI(14)=${indicators.rsi ?? 'N/A'}, EMA9=${indicators.ema9 ?? 'N/A'}, EMA21=${indicators.ema21 ?? 'N/A'}, MACD=${indicators.macd ?? 'N/A'}, LastClose=${indicators.lastClose ?? 'N/A'}.`,
+        ];
+
+        if (hasCandles) {
+          const tailCandles = state.candles.slice(-25);
+          promptLines.push(`Recent real OHLC candles: ${JSON.stringify(tailCandles)}`);
+        }
+
+        if (hasImage && (preferImageContext || !hasCandles)) {
+          promptLines.push('Inspect the attached real chart image carefully for price action, trend, and momentum.');
+        }
+
+        parts.push({ text: promptLines.join('\n') });
+        if (hasImage && (preferImageContext || !hasCandles)) {
           parts.push({
             inlineData: {
-              mimeType: appState.scannedImageMime,
-              data: appState.scannedImageBase64
-            }
-          });
-        } else {
-          parts.push({
-            text: `Analyze these real PocketOption OHLC candles and computed indicators for ${pairLabel} (${tfLabel} timeframe):
-Calculated Indicators: ${JSON.stringify(indicators)}
-Last ${recentCandles.length} OHLC Candles: ${JSON.stringify(recentCandles)}
-Determine whether the next trade setup is BUY (CALL) or SELL (PUT).`
+              mimeType: state.chartImageMime,
+              data: state.chartImageBase64,
+            },
           });
         }
 
-        const payload = {
-          contents: [{ role: 'user', parts }],
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: 'OBJECT',
-              properties: {
-                direction: { type: 'STRING', enum: ['BUY', 'SELL'] },
-                confidence: { type: 'INTEGER' },
-                duration: { type: 'STRING' },
-                strikePrice: { type: 'STRING' },
-                indicatorsSummary: { type: 'STRING' }
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts }],
+              generationConfig: {
+                responseMimeType: 'application/json',
               },
-              required: ['direction', 'confidence', 'duration', 'strikePrice', 'indicatorsSummary']
+            }),
+          });
+
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            const errMsg = data?.error?.message || `HTTP ${resp.status}`;
+            throw new Error(errMsg);
+          }
+
+          const rawCandidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (!rawCandidateText) {
+            throw new Error('Gemini returned an empty response.');
+          }
+
+          // Extract JSON cleanly even if wrapped in markdown fences
+          const cleanedJson = rawCandidateText
+            .replace(/^```json\s*/i, '')
+            .replace(/^```\s*/i, '')
+            .replace(/\s*```$/i, '')
+            .trim();
+
+          const parsed = JSON.parse(cleanedJson);
+          const direction = String(parsed.direction || '').toUpperCase() === 'SELL' ? 'SELL' : 'BUY';
+          const confidenceNum = Number(parsed.confidence);
+          const confidence = Number.isFinite(confidenceNum)
+            ? Math.max(1, Math.min(99, Math.round(confidenceNum)))
+            : 75;
+          const strikePrice =
+            parsed.strikePrice !== undefined && parsed.strikePrice !== null && String(parsed.strikePrice).trim() !== ''
+              ? String(parsed.strikePrice).trim()
+              : indicators.lastClose !== null
+              ? Number(indicators.lastClose).toFixed(5)
+              : 'Chart Price';
+          const summary =
+            parsed.summary && String(parsed.summary).trim()
+              ? String(parsed.summary).trim()
+              : `RSI ${indicators.rsi ?? 'N/A'} | EMA9 ${indicators.ema9 ?? 'N/A'}`;
+
+          const signalRecord = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            timestamp: new Date().toLocaleTimeString('en-GB', { hour12: false }),
+            asset,
+            timeframe: tf,
+            direction,
+            confidence,
+            strikePrice,
+            summary,
+            outcome: 'PENDING',
+          };
+
+          state.latestSignal = signalRecord;
+          state.history.unshift(signalRecord);
+          if (state.history.length > 60) state.history = state.history.slice(0, 60);
+
+          renderSignalCard();
+          renderHistoryTable();
+          persistState();
+
+          setBanner(`Real Gemini signal received: ${direction} (${confidence}%) on ${asset}.`, 'success');
+          appendActivityLog('GEMINI', `Signal ${direction} (${confidence}%) @ ${strikePrice} — ${summary}`, 'success');
+
+          if (state.settings.tgAutoPost) {
+            await sendSignalToTelegram(signalRecord);
+          }
+        } catch (err) {
+          setBanner(`Gemini error: ${err.message}`, 'error');
+          appendActivityLog('GEMINI', `Failed: ${err.message}`, 'error');
+        } finally {
+          isAnalyzingSignal = false;
+        }
+      }
+
+      function formatSignalForTelegram(sig) {
+        if (!sig) return '';
+        const actionText = sig.direction === 'SELL' ? 'SELL (PUT)' : 'BUY (CALL)';
+        return [
+          'Pocket Signal Pro',
+          `Asset: ${sig.asset}`,
+          `Signal: ${actionText}`,
+          `Timeframe: ${sig.timeframe}s`,
+          `Strike: ${sig.strikePrice}`,
+          `Confidence: ${sig.confidence}%`,
+          `Notes: ${sig.summary}`,
+        ].join('\n');
+      }
+
+      function renderSignalCard() {
+        const headline = $('signalActionHeadline');
+        const detail = $('signalDetailLine');
+        const ctxLine = $('signalContextLine');
+        const pill = $('signalModelPill');
+
+        if (pill) pill.textContent = state.settings.geminiModel || 'gemini-3.1-flash-lite';
+
+        const sig = state.latestSignal;
+        if (!sig) {
+          if (headline) {
+            headline.textContent = 'NO SIGNAL YET';
+            headline.className = 'text-xl sm:text-2xl font-extrabold tracking-tight text-slate-200';
+          }
+          if (detail) {
+            detail.textContent =
+              'Load real candles or a chart image, save your Gemini API key in Settings, then press New Signal.';
+          }
+          if (ctxLine) {
+            ctxLine.textContent = 'Asset: -- | Strike: -- | Confidence: --';
+          }
+          return;
+        }
+
+        const isBuy = sig.direction === 'BUY';
+        if (headline) {
+          headline.textContent = isBuy ? 'BUY (CALL)' : 'SELL (PUT)';
+          headline.className = `text-xl sm:text-2xl font-extrabold tracking-tight ${
+            isBuy ? 'text-emerald-400' : 'text-red-400'
+          }`;
+        }
+        if (detail) {
+          detail.textContent = `${sig.summary} (${sig.timeframe}s @ ${sig.timestamp})`;
+        }
+        if (ctxLine) {
+          ctxLine.textContent = `Asset: ${sig.asset} | Strike: ${sig.strikePrice} | Confidence: ${sig.confidence}%`;
+        }
+      }
+
+      function renderHistoryTable() {
+        const tbody = $('signalHistoryTbody');
+        const summaryEl = $('winRateSummaryText');
+
+        const decided = state.history.filter((h) => h.outcome === 'WIN' || h.outcome === 'LOSS');
+        const wins = decided.filter((h) => h.outcome === 'WIN').length;
+        const winRate = decided.length > 0 ? ((wins / decided.length) * 100).toFixed(1) : '0.0';
+
+        if (summaryEl) {
+          summaryEl.textContent = `${wins} / ${decided.length} Wins (${winRate}% Win Rate)`;
+        }
+
+        if (!tbody) return;
+        if (!state.history.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="4" class="py-4 text-center font-sans text-xs text-slate-500">No real signals generated yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = state.history
+          .map((item) => {
+            const dirColor = item.direction === 'BUY' ? 'text-emerald-400' : 'text-red-400';
+            return `
+              <tr>
+                <td class="py-2 pr-2 text-slate-200 font-semibold">${escapeHtml(item.asset)}</td>
+                <td class="py-2 px-2 font-bold ${dirColor}">${escapeHtml(item.direction)}</td>
+                <td class="py-2 px-2 text-slate-300">${escapeHtml(String(item.confidence))}%</td>
+                <td class="py-2 pl-2 text-right">
+                  <select data-outcome-id="${escapeHtml(item.id)}" aria-label="Signal outcome" class="history-outcome-select bg-voidbg border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-mono text-slate-100 focus:outline-none focus:border-electric">
+                    <option value="PENDING" ${item.outcome === 'PENDING' ? 'selected' : ''}>PENDING</option>
+                    <option value="WIN" ${item.outcome === 'WIN' ? 'selected' : ''}>WIN</option>
+                    <option value="LOSS" ${item.outcome === 'LOSS' ? 'selected' : ''}>LOSS</option>
+                  </select>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        // Attach change listeners to every outcome select
+        tbody.querySelectorAll('.history-outcome-select').forEach((sel) => {
+          sel.addEventListener('change', (e) => {
+            const id = e.target.getAttribute('data-outcome-id');
+            const newVal = e.target.value;
+            const target = state.history.find((entry) => entry.id === id);
+            if (target) {
+              target.outcome = newVal;
+              persistState();
+              renderHistoryTable();
+              setBanner(`Updated signal outcome to ${newVal}.`, 'info');
+              appendActivityLog('HISTORY', `Signal ${id} marked as ${newVal}`);
+            }
+          });
+        });
+      }
+
+      // =========================================================================
+      // TELEGRAM BOT API ACTIONS
+      // =========================================================================
+      function syncTelegramToggleUi() {
+        const btn = $('tgAutoPostToggleBtn');
+        const knob = $('tgAutoPostKnob');
+        const label = $('tgAutoPostStateLabel');
+        const active = Boolean(state.settings.tgAutoPost);
+
+        if (btn) {
+          btn.setAttribute('aria-checked', String(active));
+          btn.classList.toggle('bg-emerald-500', active);
+          btn.classList.toggle('bg-slate-700', !active);
+        }
+        if (knob) {
+          knob.classList.toggle('translate-x-5', active);
+          knob.classList.toggle('translate-x-0', !active);
+        }
+        if (label) {
+          label.textContent = active ? 'On (Auto-posts new signals)' : 'Off';
+        }
+      }
+
+      async function sendTelegramRawMessage(text) {
+        const token = ($('tgBotTokenInput')?.value ?? state.settings.tgBotToken ?? '').trim();
+        const chatId = ($('tgChatIdInput')?.value ?? state.settings.tgChatId ?? '').trim();
+
+        if (!token || !chatId) {
+          setBanner('Telegram Bot Token or Chat ID is missing. Configure them in Bot / Telegram tab.', 'error');
+          appendActivityLog('TELEGRAM', 'Missing Bot Token or Chat ID', 'error');
+          return false;
+        }
+
+        try {
+          const apiUrl = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`;
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: chatId,
+              text,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            throw new Error(data.description || `HTTP ${res.status}`);
+          }
+          setBanner('Telegram message delivered successfully.', 'success');
+          appendActivityLog('TELEGRAM', `Sent message to ${chatId}`, 'success');
+          return true;
+        } catch (err) {
+          setBanner(`Telegram send failed: ${err.message}`, 'error');
+          appendActivityLog('TELEGRAM', `Send error: ${err.message}`, 'error');
+          return false;
+        }
+      }
+
+      async function sendSignalToTelegram(sig) {
+        if (!sig) {
+          setBanner('No signal available to send to Telegram.', 'warn');
+          appendActivityLog('TELEGRAM', 'No signal to send', 'warn');
+          return;
+        }
+        const formatted = formatSignalForTelegram(sig);
+        await sendTelegramRawMessage(formatted);
+      }
+
+      // =========================================================================
+      // BRIDGE / WEBSOCKET CONNECTION HANDLERS
+      // =========================================================================
+      function disconnectBridge(reasonText = 'Disconnected') {
+        if (wsSocket) {
+          try {
+            wsSocket.onopen = null;
+            wsSocket.onmessage = null;
+            wsSocket.onerror = null;
+            wsSocket.onclose = null;
+            wsSocket.close();
+          } catch (_) {
+            // ignore close errors
+          }
+          wsSocket = null;
+        }
+        if (state.connectionMode === 'Bridge Connected') {
+          state.connectionMode = state.candles.length > 0 ? 'CSV Loaded' : 'Disconnected';
+        }
+        renderTopBar();
+        persistState();
+        setBanner(reasonText, 'info');
+        appendActivityLog('WS', reasonText);
+      }
+
+      function handleBridgeMessage(rawData) {
+        let text = '';
+        if (typeof rawData === 'string') {
+          text = rawData;
+        } else if (rawData instanceof ArrayBuffer) {
+          text = new TextDecoder('utf-8').decode(rawData);
+        } else {
+          return;
+        }
+
+        appendActivityLog('WS_IN', text.slice(0, 180));
+
+        // Try parsing JSON payloads sent by a Bridge or WebSocket feed
+        try {
+          const obj = JSON.parse(text);
+          if (!obj || typeof obj !== 'object') return;
+
+          if (typeof obj.balance === 'number' && !Number.isNaN(obj.balance)) {
+            state.balance = obj.balance;
+            if ($('manualRealBalanceInput')) $('manualRealBalanceInput').value = String(obj.balance);
+          }
+
+          if (Array.isArray(obj.candles) && obj.candles.length > 0) {
+            const validCandles = obj.candles
+              .map((c, i) => ({
+                time: Number(c.time ?? c.timestamp ?? i),
+                open: Number(c.open),
+                high: Number(c.high),
+                low: Number(c.low),
+                close: Number(c.close),
+              }))
+              .filter((c) => [c.open, c.high, c.low, c.close].every((n) => !Number.isNaN(n)));
+
+            if (validCandles.length > 0) {
+              state.candles = validCandles;
+              if ($('chartSourceSummary')) {
+                $('chartSourceSummary').textContent = `Source: Bridge Stream (${state.candles.length} real candles)`;
+              }
+              renderIndicators();
+              renderCandlesCanvas();
+            }
+          } else if (
+            obj.candle &&
+            typeof obj.candle === 'object' &&
+            !Number.isNaN(Number(obj.candle.close))
+          ) {
+            const c = {
+              time: Number(obj.candle.time ?? obj.candle.timestamp ?? Date.now()),
+              open: Number(obj.candle.open ?? obj.candle.close),
+              high: Number(obj.candle.high ?? obj.candle.close),
+              low: Number(obj.candle.low ?? obj.candle.close),
+              close: Number(obj.candle.close),
+            };
+            state.candles.push(c);
+            if (state.candles.length > 300) state.candles = state.candles.slice(-300);
+            if ($('chartSourceSummary')) {
+              $('chartSourceSummary').textContent = `Source: Bridge Stream (${state.candles.length} real candles)`;
+            }
+            renderIndicators();
+            renderCandlesCanvas();
+          }
+
+          renderTopBar();
+          persistState();
+        } catch (_) {
+          // Non-JSON text frame is logged cleanly
+        }
+      }
+
+      function connectBridge() {
+        const url = ($('bridgeWsUrlInput')?.value ?? state.settings.bridgeWsUrl ?? '').trim();
+        const ssid = ($('ssidInput')?.value ?? state.settings.ssid ?? '').trim();
+        const asset = ($('assetSymbolInput')?.value ?? state.settings.assetSymbol ?? 'EURUSD_otc').trim();
+        const tf = Number($('timeframeSelect')?.value ?? state.settings.timeframe ?? 60) || 60;
+
+        if (!url) {
+          setBanner('Enter a Bridge / WebSocket URL (e.g. ws://127.0.0.1:8765) in Settings first.', 'error');
+          appendActivityLog('WS', 'Connect aborted: Bridge / WebSocket URL is empty', 'error');
+          return;
+        }
+
+        state.settings.bridgeWsUrl = url;
+        state.settings.ssid = ssid;
+        state.settings.assetSymbol = asset;
+        state.settings.timeframe = tf;
+        persistState();
+
+        // Close any prior socket cleanly
+        if (wsSocket) {
+          try { wsSocket.close(); } catch (_) {}
+          wsSocket = null;
+        }
+
+        setBanner(`Connecting to ${url}...`, 'info');
+        appendActivityLog('WS', `Attempting connection to ${url}`);
+
+        try {
+          const socket = new WebSocket(url);
+          wsSocket = socket;
+
+          socket.onopen = () => {
+            state.connectionMode = 'Bridge Connected';
+            renderTopBar();
+            persistState();
+            setBanner(`Connected to ${url}.`, 'success');
+            appendActivityLog('WS', `Connected to ${url}`, 'success');
+
+            // Send optional subscription / session metadata if the bridge expects JSON
+            try {
+              socket.send(
+                JSON.stringify({
+                  type: 'subscribe',
+                  asset,
+                  timeframe: tf,
+                  ssid: ssid || undefined,
+                })
+              );
+            } catch (_) {}
+          };
+
+          socket.onmessage = (evt) => {
+            handleBridgeMessage(evt.data);
+          };
+
+          socket.onerror = () => {
+            appendActivityLog('WS', `WebSocket error on ${url} (check server/CORS/sandbox)`, 'error');
+            setBanner(`WebSocket connection error on ${url}. Check Activity Log for details.`, 'error');
+          };
+
+          socket.onclose = (evt) => {
+            wsSocket = null;
+            if (state.connectionMode === 'Bridge Connected') {
+              state.connectionMode = state.candles.length > 0 ? 'CSV Loaded' : 'Disconnected';
+            }
+            renderTopBar();
+            persistState();
+            const msg = `WebSocket closed (code ${evt.code}).`;
+            setBanner(msg, 'warn');
+            appendActivityLog('WS', msg, 'warn');
+          };
+        } catch (err) {
+          wsSocket = null;
+          state.connectionMode = state.candles.length > 0 ? 'CSV Loaded' : 'Disconnected';
+          renderTopBar();
+          setBanner(`Failed to open WebSocket: ${err.message}`, 'error');
+          appendActivityLog('WS', `Exception opening WebSocket: ${err.message}`, 'error');
+        }
+      }
+
+      // =========================================================================
+      // EXPLICIT DOM EVENT LISTENERS (ZERO INLINE ONCLICK ATTRIBUTES)
+      // =========================================================================
+      function bindAllEvents() {
+        // Banner dismiss
+        $('bannerDismissBtn')?.addEventListener('click', () => {
+          $('liveStatusBanner')?.classList.add('hidden');
+        });
+
+        // Bottom nav tabs
+        $('navTab-chart')?.addEventListener('click', () => switchTab('chart'));
+        $('navTab-signals')?.addEventListener('click', () => switchTab('signals'));
+        $('navTab-telegram')?.addEventListener('click', () => switchTab('telegram'));
+        $('navTab-settings')?.addEventListener('click', () => switchTab('settings'));
+
+        // Chart view mode buttons
+        $('viewModeCandlesBtn')?.addEventListener('click', () => setChartViewMode('candles'));
+        $('viewModeImageBtn')?.addEventListener('click', () => setChartViewMode('image'));
+
+        // Camera & Chart file inputs
+        $('cameraCaptureInput')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) handleChartImageFile(file, 'Camera Capture');
+          e.target.value = '';
+        });
+
+        $('chartFileInput')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) handleChartImageFile(file, 'Chart Upload');
+          e.target.value = '';
+        });
+
+        // Analyze chart with Gemini button
+        $('analyzeChartGeminiBtn')?.addEventListener('click', () => {
+          requestGeminiSignal(true);
+        });
+
+        // OHLC file & quick load buttons
+        $('ohlcFileInput')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const text = String(ev.target?.result || '');
+              if ($('ohlcQuickTextarea')) $('ohlcQuickTextarea').value = text;
+              const candles = parseRealOhlcText(text);
+              applyRealCandles(candles, file.name);
+            } catch (err) {
+              setBanner(`OHLC file error: ${err.message}`, 'error');
+              appendActivityLog('OHLC', `File parse error: ${err.message}`, 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        $('loadRealOhlcBtn')?.addEventListener('click', () => {
+          try {
+            const rawText = $('ohlcQuickTextarea')?.value || '';
+            const candles = parseRealOhlcText(rawText);
+            applyRealCandles(candles, 'Manual OHLC Input');
+          } catch (err) {
+            setBanner(`OHLC error: ${err.message}`, 'error');
+            appendActivityLog('OHLC', err.message, 'error');
+          }
+        });
+
+        $('clearRealCandlesBtn')?.addEventListener('click', () => {
+          state.candles = [];
+          if ($('ohlcQuickTextarea')) $('ohlcQuickTextarea').value = '';
+          if ($('ohlcModalTextarea')) $('ohlcModalTextarea').value = '';
+          if ($('chartSourceSummary')) $('chartSourceSummary').textContent = 'Source: None loaded yet (0 real candles)';
+          if (state.connectionMode === 'CSV Loaded') {
+            state.connectionMode = wsSocket ? 'Bridge Connected' : 'Disconnected';
+          }
+          renderTopBar();
+          renderIndicators();
+          renderCandlesCanvas();
+          persistState();
+          setBanner('Cleared real candles.', 'info');
+          appendActivityLog('OHLC', 'Cleared all loaded candles');
+        });
+
+        // Expanded OHLC Modal controls
+        $('openOhlcModalBtn')?.addEventListener('click', () => {
+          if ($('ohlcModalTextarea') && $('ohlcQuickTextarea')) {
+            $('ohlcModalTextarea').value = $('ohlcQuickTextarea').value;
+          }
+          $('ohlcModal')?.classList.remove('hidden');
+          appendActivityLog('UI', 'Opened OHLC CSV/JSON editor modal');
+        });
+
+        $('closeOhlcModalBtn')?.addEventListener('click', () => {
+          $('ohlcModal')?.classList.add('hidden');
+        });
+
+        $('cancelOhlcModalBtn')?.addEventListener('click', () => {
+          $('ohlcModal')?.classList.add('hidden');
+        });
+
+        $('applyOhlcModalBtn')?.addEventListener('click', () => {
+          try {
+            const text = $('ohlcModalTextarea')?.value || '';
+            const candles = parseRealOhlcText(text);
+            if ($('ohlcQuickTextarea')) $('ohlcQuickTextarea').value = text;
+            $('ohlcModal')?.classList.add('hidden');
+            applyRealCandles(candles, 'OHLC Modal Editor');
+          } catch (err) {
+            setBanner(`Modal OHLC error: ${err.message}`, 'error');
+            appendActivityLog('OHLC', `Modal error: ${err.message}`, 'error');
+          }
+        });
+
+        // Signals tab buttons
+        $('newSignalBtn')?.addEventListener('click', () => {
+          const preferImg = state.chartViewMode === 'image' && Boolean(state.chartImageBase64);
+          requestGeminiSignal(preferImg);
+        });
+
+        $('copySignalBtn')?.addEventListener('click', () => {
+          if (!state.latestSignal) {
+            setBanner('No signal to copy yet.', 'warn');
+            appendActivityLog('SIGNAL', 'Copy clicked with no active signal', 'warn');
+            return;
+          }
+          const formatted = formatSignalForTelegram(state.latestSignal);
+          const btn = $('copySignalBtn');
+
+          const onCopied = () => {
+            if (btn) {
+              const prev = btn.textContent;
+              btn.textContent = 'Copied!';
+              setTimeout(() => {
+                btn.textContent = prev || 'Copy Signal';
+              }, 1600);
+            }
+            setBanner('Signal copied to clipboard.', 'success');
+            appendActivityLog('SIGNAL', 'Signal copied to clipboard', 'success');
+          };
+
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(formatted).then(onCopied).catch(() => {
+              fallbackCopy(formatted, onCopied);
+            });
+          } else {
+            fallbackCopy(formatted, onCopied);
+          }
+        });
+
+        $('sendTelegramNowBtn')?.addEventListener('click', () => {
+          sendSignalToTelegram(state.latestSignal);
+        });
+
+        $('clearHistoryBtn')?.addEventListener('click', () => {
+          state.history = [];
+          state.latestSignal = null;
+          renderSignalCard();
+          renderHistoryTable();
+          persistState();
+          setBanner('Signal history cleared.', 'info');
+          appendActivityLog('HISTORY', 'Cleared signal history');
+        });
+
+        // Telegram tab controls
+        $('tgAutoPostToggleBtn')?.addEventListener('click', () => {
+          state.settings.tgAutoPost = !state.settings.tgAutoPost;
+          syncTelegramToggleUi();
+          persistState();
+          const stateStr = state.settings.tgAutoPost ? 'enabled' : 'disabled';
+          setBanner(`Telegram Auto-Post ${stateStr}.`, 'info');
+          appendActivityLog('TELEGRAM', `Auto-Post ${stateStr}`);
+        });
+
+        $('saveTelegramConfigBtn')?.addEventListener('click', () => {
+          state.settings.tgBotToken = ($('tgBotTokenInput')?.value || '').trim();
+          state.settings.tgChatId = ($('tgChatIdInput')?.value || '').trim();
+          persistState();
+          setBanner('Telegram configuration saved.', 'success');
+          appendActivityLog('TELEGRAM', 'Saved Telegram Bot Token & Chat ID', 'success');
+        });
+
+        $('testTelegramMsgBtn')?.addEventListener('click', () => {
+          state.settings.tgBotToken = ($('tgBotTokenInput')?.value || '').trim();
+          state.settings.tgChatId = ($('tgChatIdInput')?.value || '').trim();
+          persistState();
+          const sample = `Pocket Signal Pro test message (${new Date().toLocaleTimeString('en-GB', { hour12: false })})`;
+          sendTelegramRawMessage(sample);
+        });
+
+        // Settings tab controls
+        $('saveSettingsBtn')?.addEventListener('click', () => {
+          state.settings.geminiApiKey = ($('geminiApiKeyInput')?.value || '').trim();
+          state.settings.geminiModel = ($('geminiModelSelect')?.value || 'gemini-3.1-flash-lite').trim();
+          state.settings.bridgeWsUrl = ($('bridgeWsUrlInput')?.value || '').trim();
+          state.settings.ssid = ($('ssidInput')?.value || '').trim();
+          state.settings.assetSymbol = ($('assetSymbolInput')?.value || 'EURUSD_otc').trim() || 'EURUSD_otc';
+          state.settings.timeframe = Number($('timeframeSelect')?.value || 60) || 60;
+
+          const balRaw = ($('manualRealBalanceInput')?.value || '').trim();
+          if (balRaw === '') {
+            state.balance = null;
+          } else {
+            const parsedBal = Number(balRaw);
+            if (!Number.isNaN(parsedBal)) {
+              state.balance = parsedBal;
             }
           }
-        };
 
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const response = await fetchWithBackoff(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          if ($('chartAssetBadge')) $('chartAssetBadge').textContent = state.settings.assetSymbol;
+          if ($('chartTfBadge')) $('chartTfBadge').textContent = `${state.settings.timeframe}s`;
+
+          renderTopBar();
+          renderSignalCard();
+          persistState();
+          setBanner('Settings saved.', 'success');
+          appendActivityLog(
+            'SETTINGS',
+            `Saved settings (Model: ${state.settings.geminiModel}, Asset: ${state.settings.assetSymbol}, TF: ${state.settings.timeframe}s)`,
+            'success'
+          );
         });
 
-        if (!response.ok) {
-          const errText = await response.text();
-          throw new Error(`Gemini HTTP ${response.status}: ${errText.slice(0, 140)}`);
-        }
-
-        const result = await response.json();
-        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) {
-          throw new Error('Gemini pa retounen okenn tèks analiz.');
-        }
-
-        const aiData = JSON.parse(rawText);
-        const now = new Date();
-        const expiryDate = new Date(now.getTime() + appState.timeframeSec * 1000);
-        const expiryStr = expiryDate.toTimeString().split(' ')[0];
-
-        const finalStrike = (indicators && indicators.lastClose)
-          ? Number(indicators.lastClose).toFixed(5)
-          : (aiData.strikePrice || '--.-----');
-
-        const signalObj = {
-          id: Date.now(),
-          pair: pairLabel,
-          symbol: appState.selectedAsset,
-          direction: aiData.direction === 'SELL' ? 'SELL' : 'BUY',
-          duration: aiData.duration || tfLabel,
-          expiry: expiryStr,
-          confidence: aiData.confidence || 82,
-          strikePrice: finalStrike,
-          indicators: aiData.indicatorsSummary || 'Price Action & Momentum',
-          outcome: 'PENDING',
-          payout: appState.payoutsByAsset[appState.selectedAsset] || 92
-        };
-
-        appState.currentSignal = signalObj;
-        renderActiveSignalCard(signalObj);
-
-        // Save to history
-        appState.history.unshift(signalObj);
-        savePersistedHistory();
-        renderHistoryTable();
-        syncAllViews();
-
-        // Update Telegram preview & auto-post if enabled
-        const formattedTg = formatTelegramMessage(signalObj);
-        document.getElementById('telegramPreviewMsg').textContent = formattedTg.replace(/\n/g, ' | ');
-        if (appState.settings.tgAutoPost && appState.settings.tgToken && appState.settings.tgChatId) {
-          await postSignalToTelegram(formattedTg);
-        }
-
-        showToast(`Nouvo siyal ${signalObj.direction} jenere ak Gemini!`, 'success');
-      } catch (err) {
-        console.error(err);
-        showToast(`Erè Gemini AI: ${err.message}`, 'error');
-      } finally {
-        btn.disabled = false;
-        spinner.classList.add('hidden');
-        btnText.textContent = 'NEW SIGNAL';
-      }
-    }
-
-    async function fetchWithBackoff(url, options, retries = 3, delay = 1000) {
-      for (let i = 0; i <= retries; i++) {
-        const res = await fetch(url, options);
-        if (res.status !== 429 && res.status < 500) return res;
-        if (i === retries) return res;
-        await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
-      }
-    }
-
-    function renderActiveSignalCard(sig) {
-      const box = document.getElementById('signalCardBox');
-      const headline = document.getElementById('signalHeadline');
-      const subMeta = document.getElementById('signalSubMeta');
-      const confLine = document.getElementById('signalConfidenceLine');
-      const arrowBox = document.getElementById('signalArrowBox');
-      const strikeEl = document.getElementById('signalStrikePrice');
-      const indEl = document.getElementById('signalIndicatorsText');
-
-      const isBuy = sig.direction === 'BUY';
-      box.classList.remove('glow-neutral', 'glow-buy', 'glow-sell');
-      box.classList.add(isBuy ? 'glow-buy' : 'glow-sell');
-
-      headline.className = `text-xl font-extrabold tracking-tight ${isBuy ? 'text-emeraldSignal' : 'text-crimsonSignal'}`;
-      headline.textContent = isBuy ? 'SIGNAL: BUY (CALL)' : 'SIGNAL: SELL (PUT)';
-
-      subMeta.textContent = `Duration: ${sig.duration} | Expiry: ${sig.expiry}`;
-      confLine.textContent = `Confidence: ${sig.confidence}% (${sig.pair})`;
-
-      arrowBox.innerHTML = isBuy
-        ? `<div class="w-11 h-11 rounded-full bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emeraldSignal text-2xl font-black">&#8593;</div>`
-        : `<div class="w-11 h-11 rounded-full bg-red-500/20 border border-red-400/50 flex items-center justify-center text-crimsonSignal text-2xl font-black">&#8595;</div>`;
-
-      strikeEl.textContent = sig.strikePrice;
-      indEl.textContent = `Indicators: ${sig.indicators}`;
-    }
-
-    function copyCurrentSignal() {
-      if (!appState.currentSignal) {
-        showToast('Jenere yon siyal anvan w kopye l.', 'info');
-        return;
-      }
-      const text = formatTelegramMessage(appState.currentSignal);
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('Siyal la kopye nan clipboard ou!', 'success');
-    }
-
-    // ============================================================================
-    // REAL TELEGRAM BOT API INTEGRATION
-    // ============================================================================
-    function formatTelegramMessage(sig) {
-      const actionLabel = sig.direction === 'BUY' ? 'BUY 🟢 (CALL)' : 'SELL 🔴 (PUT)';
-      return (appState.settings.tgTemplate || '')
-        .replace('{PAIR}', sig.pair)
-        .replace('{SIGNAL}', actionLabel)
-        .replace('{DURATION}', sig.duration)
-        .replace('{EXPIRY}', sig.expiry)
-        .replace('{PRICE}', sig.strikePrice)
-        .replace('{CONFIDENCE}', String(sig.confidence))
-        .replace('{INDICATORS}', sig.indicators);
-    }
-
-    function updateTelegramStatusUI() {
-      const pill = document.getElementById('tgStatusPill');
-      if (appState.settings.tgToken && appState.settings.tgChatId) {
-        pill.className = 'text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
-        pill.textContent = appState.settings.tgAutoPost ? 'Auto-Sync ON' : 'Connected';
-      } else {
-        pill.className = 'text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
-        pill.textContent = 'Not Configured';
-      }
-    }
-
-    function saveTelegramConfig() {
-      appState.settings.tgToken = document.getElementById('tgBotTokenInput').value.trim();
-      appState.settings.tgChatId = document.getElementById('tgChatIdInput').value.trim();
-      appState.settings.tgTemplate = document.getElementById('tgTemplateInput').value;
-      savePersistedSettings();
-      updateTelegramStatusUI();
-      showToast('Konfigirasyon Telegram anrejistre!', 'success');
-    }
-
-    async function testTelegramConnection() {
-      saveTelegramConfig();
-      if (!appState.settings.tgToken || !appState.settings.tgChatId) {
-        showToast('Antre Bot Token ak Chat ID anvan w teste.', 'error');
-        return;
-      }
-      const testMsg = `✅ Pocket Signal Pro Web App konekte ak siksè!\nAsset aktif: ${formatAssetLabel(appState.selectedAsset)}`;
-      await postSignalToTelegram(testMsg);
-    }
-
-    async function postSignalToTelegram(text) {
-      const token = appState.settings.tgToken.trim();
-      const chatId = appState.settings.tgChatId.trim();
-      if (!token || !chatId) return;
-
-      try {
-        const url = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: text
-          })
+        $('connectBridgeBtn')?.addEventListener('click', () => {
+          connectBridge();
         });
-        const data = await res.json();
-        if (data.ok) {
-          showToast('Siyal la voye sou Telegram avèk siksè!', 'success');
-        } else {
-          showToast(`Telegram API Erè: ${data.description || 'Verifye Token/Chat ID'}`, 'error');
-        }
-      } catch (err) {
-        showToast(`Erè rezo Telegram: ${err.message}`, 'error');
-      }
-    }
 
-    // ============================================================================
-    // REAL METRICS & LIVE HISTORY TABLE
-    // ============================================================================
-    function renderHistoryTable() {
-      const tbody = document.getElementById('historyTableBody');
-      if (!appState.history || appState.history.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center font-sans text-xs text-slate-500">Poko gen siyal anrejistre. Jenere yon premye siyal reyèl anlè a.</td></tr>`;
-        document.getElementById('historySummaryStats').textContent = '0 / 0 Wins (0.0% Win Rate)';
-        document.getElementById('miniAccuracyDisplay').textContent = '0.0%';
-        return;
+        $('disconnectBridgeBtn')?.addEventListener('click', () => {
+          disconnectBridge('Disconnected from Bridge / WebSocket.');
+        });
+
+        $('clearActivityLogBtn')?.addEventListener('click', () => {
+          state.activityLog = [];
+          renderActivityLog();
+          setBanner('Activity log cleared.', 'info');
+        });
+
+        window.addEventListener('resize', () => {
+          if (state.activeTab === 'chart' && state.chartViewMode === 'candles') {
+            renderCandlesCanvas();
+          }
+        });
       }
 
-      let wins = 0;
-      let resolved = 0;
-      tbody.innerHTML = appState.history.slice(0, 15).map((item, idx) => {
-        if (item.outcome === 'WIN') { wins++; resolved++; }
-        else if (item.outcome === 'LOSS') { resolved++; }
-
-        const dirClass = item.direction === 'BUY' ? 'text-emeraldSignal font-bold' : 'text-crimsonSignal font-bold';
-        let badgeHtml = '';
-        if (item.outcome === 'WIN') {
-          badgeHtml = `<span class="text-emeraldSignal font-bold">WIN (+${item.payout}%)</span>`;
-        } else if (item.outcome === 'LOSS') {
-          badgeHtml = `<span class="text-crimsonSignal font-bold">LOSS (-100%)</span>`;
-        } else {
-          badgeHtml = `<span class="text-amber-300 underline decoration-dotted">PENDING</span>`;
+      function fallbackCopy(text, onDone) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (typeof onDone === 'function') onDone();
+        } catch (err) {
+          setBanner(`Copy failed: ${err.message}`, 'error');
+          appendActivityLog('SIGNAL', `Copy fallback failed: ${err.message}`, 'error');
         }
+      }
 
-        return `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-2 text-slate-200 font-semibold">${item.pair}</td>
-            <td class="py-2 ${dirClass}">${item.direction}</td>
-            <td class="py-2 text-slate-400">${item.duration}</td>
-            <td class="py-2 text-right">
-              <button onclick="cycleHistoryOutcome(${idx})" class="px-1.5 py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 transition">
-                ${badgeHtml}
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      const winRate = resolved > 0 ? ((wins / resolved) * 100).toFixed(1) : '0.0';
-      document.getElementById('historySummaryStats').textContent = `${wins} / ${resolved} Wins (${winRate}% Win Rate)`;
-      document.getElementById('miniAccuracyDisplay').textContent = `${winRate}%`;
-    }
-
-    function cycleHistoryOutcome(index) {
-      const item = appState.history[index];
-      if (!item) return;
-      if (item.outcome === 'PENDING') item.outcome = 'WIN';
-      else if (item.outcome === 'WIN') item.outcome = 'LOSS';
-      else item.outcome = 'PENDING';
-      savePersistedHistory();
+      // Boot sequence
+      loadState();
+      hydrateInputsFromState();
+      bindAllEvents();
+      renderTopBar();
+      renderIndicators();
+      renderSignalCard();
       renderHistoryTable();
-    }
-
-    function clearHistory() {
-      appState.history = [];
-      savePersistedHistory();
-      renderHistoryTable();
-    }
-
-    // ============================================================================
-    // SETTINGS SAVE HANDLER
-    // ============================================================================
-    function saveAllSettings(notify = true) {
-      appState.settings.wsUrl = document.getElementById('wsUrlInput').value.trim();
-      appState.settings.ssid = document.getElementById('ssidInput').value.trim();
-      const balVal = parseFloat(document.getElementById('manualBalanceInput').value);
-      if (!isNaN(balVal)) appState.settings.balance = balVal;
-      appState.settings.accountType = document.getElementById('accountTypeSelect').value;
-      appState.settings.geminiKey = document.getElementById('geminiKeyInput').value.trim();
-      appState.settings.geminiModel = document.getElementById('geminiModelInput').value.trim() || DEFAULT_GEMINI_MODEL;
-
-      savePersistedSettings();
-      syncAllViews();
-      if (notify) showToast('Paramèt yo anrejistre!', 'success');
-    }
-
-    // ============================================================================
-    // RESPONSIVE HTML5 CANVAS CANDLESTICK RENDERER (MINI & FULL CHART)
-    // ============================================================================
-    function resizeAndRenderCharts() {
-      const candles = appState.candlesByAsset[appState.selectedAsset] || [];
-      renderCandlestickCanvas('miniCandleCanvas', candles.slice(-28), false);
-      renderCandlestickCanvas('fullCandleCanvas', candles.slice(-65), true);
-    }
-
-    function renderCandlestickCanvas(canvasId, candles, showOverlays) {
-      const canvas = document.getElementById(canvasId);
-      if (!canvas) return;
-      const parent = canvas.parentElement;
-      const rect = parent.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.floor(rect.width * dpr);
-      canvas.height = Math.floor(rect.height * dpr);
-
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-
-      const w = rect.width;
-      const h = rect.height;
-
-      // Clear background
-      ctx.fillStyle = '#090D16';
-      ctx.fillRect(0, 0, w, h);
-
-      // Subtle grid lines
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-      ctx.lineWidth = 1;
-      for (let i = 1; i < 4; i++) {
-        const y = (h / 4) * i;
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
-      }
-
-      if (!candles || candles.length === 0) return;
-
-      let minPrice = Infinity;
-      let maxPrice = -Infinity;
-      candles.forEach(c => {
-        if (c.low < minPrice) minPrice = c.low;
-        if (c.high > maxPrice) maxPrice = c.high;
-      });
-      if (minPrice === maxPrice) {
-        minPrice -= 0.0005;
-        maxPrice += 0.0005;
-      }
-      const pad = (maxPrice - minPrice) * 0.1;
-      minPrice -= pad;
-      maxPrice += pad;
-
-      const rightMargin = showOverlays ? 52 : 6;
-      const plotW = w - rightMargin;
-      const plotH = h - (showOverlays ? 18 : 6);
-      const step = plotW / candles.length;
-      const candleW = Math.max(2, step * 0.62);
-
-      const priceToY = (p) => plotH - ((p - minPrice) / (maxPrice - minPrice)) * plotH;
-
-      // Draw Candles
-      candles.forEach((c, i) => {
-        const xCenter = i * step + step / 2;
-        const isBull = c.close >= c.open;
-        const color = isBull ? '#10B981' : '#EF4444';
-
-        // Wick
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(xCenter, priceToY(c.high));
-        ctx.lineTo(xCenter, priceToY(c.low));
-        ctx.stroke();
-
-        // Body
-        const yOpen = priceToY(c.open);
-        const yClose = priceToY(c.close);
-        const bodyTop = Math.min(yOpen, yClose);
-        const bodyH = Math.max(2, Math.abs(yClose - yOpen));
-        ctx.fillStyle = color;
-        ctx.fillRect(xCenter - candleW / 2, bodyTop, candleW, bodyH);
-      });
-
-      // EMA 9 overlay on full chart
-      if (showOverlays && candles.length >= 9) {
-        const closes = candles.map(c => c.close);
-        const k = 2 / (9 + 1);
-        let ema = closes[0];
-        ctx.strokeStyle = '#C8F53B';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        closes.forEach((val, i) => {
-          ema = i === 0 ? val : val * k + ema * (1 - k);
-          const x = i * step + step / 2;
-          const y = priceToY(ema);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-      }
-
-      // Live Price Horizontal Dashed Line & Pill
-      const lastClose = candles[candles.length - 1].close;
-      const lastY = priceToY(lastClose);
-      ctx.save();
-      ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = '#38BDF8';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, lastY);
-      ctx.lineTo(plotW, lastY);
-      ctx.stroke();
-      ctx.restore();
-
-      if (showOverlays) {
-        ctx.fillStyle = '#0284C7';
-        ctx.fillRect(plotW + 2, lastY - 8, rightMargin - 4, 16);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '600 9px "JetBrains Mono", monospace';
-        ctx.fillText(lastClose.toFixed(5), plotW + 5, lastY + 3);
-      }
-    }
+      renderChartImagePreview();
+      setChartViewMode(state.chartViewMode);
+      switchTab(state.activeTab);
+      appendActivityLog('INIT', 'Pocket Signal Pro initialized with zero simulated data.');
+    })();
   </script>
 </body>
 </html>
