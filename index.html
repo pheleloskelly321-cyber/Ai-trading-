@@ -3,169 +3,990 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pocket Signal Bridge</title>
+  <title>Pocket Signal Bridge — Live Terminal</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --card: #131722;
-      --border: #232a3d;
-      --text: #eef2ff;
-      --muted: #8b95b0;
-      --accent: #3b82f6;
-      --ok: #22c55e;
-      --err: #ef4444;
+      --bg: #07090f;
+      --panel: rgba(17, 22, 36, 0.9);
+      --panel-2: #0c111d;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(99, 102, 241, 0.48);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --violet: #8b5cf6;
+      --cyan: #06b6d4;
+      --buy: #22c55e;
+      --buy-bg: rgba(34, 197, 94, 0.14);
+      --sell: #ef4444;
+      --sell-bg: rgba(239, 68, 68, 0.14);
+      --wait: #f59e0b;
+      --wait-bg: rgba(245, 158, 11, 0.14);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; }
-    .wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .badge { font-size: 13px; padding: 5px 10px; border-radius: 999px; background: #1b2234; border: 1px solid var(--border); }
-    .badge.ok { color: var(--ok); border-color: rgba(34,197,94,.35); }
-    .badge.err { color: var(--err); border-color: rgba(239,68,68,.35); }
-    .controls { display: grid; grid-template-columns: 1.4fr 125px auto; gap: 10px; margin-top: 12px; }
-    input, select, button {
-      background: #0d1018; color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 10px 12px; font-size: 14px;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    button { background: var(--accent); border: none; font-weight: 600; cursor: pointer; }
-    button:hover { opacity: .92; }
-    .quick-assets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(59, 130, 246, 0.16), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(139, 92, 246, 0.15), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.28);
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--wait);
+    }
+
+    .pill.ok .dot { background: var(--buy); box-shadow: 0 0 10px var(--buy); }
+    .pill.err .dot { background: var(--sell); box-shadow: 0 0 10px var(--sell); }
+    .pill.live { border-color: rgba(34, 197, 94, 0.45); color: var(--buy); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: rgba(59, 130, 246, 0.16);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: grid; gap: 14px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--border-strong);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-live {
+      flex: 1;
+      min-width: 170px;
+      background: linear-gradient(135deg, var(--buy), #16a34a);
+      color: #041108;
+    }
+
+    .btn-live.paused {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .chips-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
     .chip {
-      background: #0d1018; color: var(--muted); border: 1px solid var(--border);
-      padding: 6px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .chip.active, .chip:hover { color: var(--text); border-color: var(--accent); }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
-    .stat { background: #0d1018; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
-    .stat small { color: var(--muted); display: block; font-size: 12px; margin-bottom: 4px; }
-    .stat strong { font-size: 16px; }
+
+    .chip:hover, .chip.active {
+      color: var(--text);
+      border-color: var(--blue);
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    .signal-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      height: 100%;
+    }
+
+    .signal-banner {
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: var(--wait-bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .signal-banner.buy {
+      background: var(--buy-bg);
+      border-color: rgba(34, 197, 94, 0.42);
+    }
+
+    .signal-banner.sell {
+      background: var(--sell-bg);
+      border-color: rgba(239, 68, 68, 0.42);
+    }
+
+    .signal-word {
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .signal-banner.buy .signal-word { color: var(--buy); }
+    .signal-banner.sell .signal-word { color: var(--sell); }
+    .signal-banner.wait .signal-word { color: var(--wait); }
+
+    .conf-badge {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.32);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .signal-reason {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .exp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .mini-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    .mini-box small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .mini-box strong {
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stats-row, .ind-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+
+    .stat-card small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .stat-card strong {
+      font-size: 17px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    canvas {
+      width: 100%;
+      height: 310px;
+      display: block;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
     pre {
-      background: #0d1018; border: 1px solid var(--border); border-radius: 8px;
-      padding: 12px; font-size: 12px; max-height: 280px; overflow: auto; color: #cbd5e1;
-      white-space: pre-wrap; word-break: break-word;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      max-height: 270px;
+      overflow: auto;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
-    @media (max-width: 600px) {
+
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .stats-row, .ind-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
       .controls { grid-template-columns: 1fr; }
-      .stats { grid-template-columns: 1fr; }
+      .stats-row, .ind-row, .exp-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <div class="top">
-        <h1>Pocket Signal Bridge</h1>
-        <span id="statusBadge" class="badge">Ap konekte...</span>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">7X</div>
+        <div>
+          <h1>Pocket Signal Bridge</h1>
+          <p>Live Auto-Stream • Tout Mache • Expiration • Grafik & Siyal</p>
+        </div>
+      </div>
+      <div class="status-group">
+        <span id="livePill" class="pill live">● LIVE (4s)</span>
+        <span id="clockPill" class="pill">--:--:--</span>
+        <span id="statusPill" class="pill"><span class="dot"></span><span id="statusText">Ap konekte...</span></span>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" type="button" data-tab="terminal">Terminal & Siyal</button>
+      <button class="tab-btn" type="button" data-tab="chart">Grafik & Endikatè</button>
+      <button class="tab-btn" type="button" data-tab="logs">Repons Sèvè</button>
+    </div>
+
+    <!-- ONGLET 1: TERMINAL & SIYAL -->
+    <section id="tab-terminal" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Kontwòl Mache, Timeframe & Ekspirasyon</div>
+
+          <div class="controls">
+            <div class="field">
+              <label for="assetInput">Pè Mache (Tout mache)</label>
+              <input id="assetInput" list="allAssetsList" type="text" value="EURUSD_otc" placeholder="Ex: GBPUSD_otc, XAUUSD_otc..." />
+              <datalist id="allAssetsList">
+                <option value="EURUSD_otc"></option>
+                <option value="GBPUSD_otc"></option>
+                <option value="USDJPY_otc"></option>
+                <option value="AUDUSD_otc"></option>
+                <option value="EURGBP_otc"></option>
+                <option value="USDCAD_otc"></option>
+                <option value="NZDUSD_otc"></option>
+                <option value="BTCUSD_otc"></option>
+                <option value="XAUUSD_otc"></option>
+              </datalist>
+            </div>
+
+            <div class="field">
+              <label for="timeframeSelect">Timeframe</label>
+              <select id="timeframeSelect">
+                <option value="5">5s (S5)</option>
+                <option value="15">15s (S15)</option>
+                <option value="30">30s (S30)</option>
+                <option value="60" selected>60s (M1)</option>
+                <option value="300">300s (M5)</option>
+                <option value="900">900s (M15)</option>
+                <option value="1800">1800s (M30)</option>
+                <option value="3600">3600s (H1)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="expirationSelect">Dat / Dire Ekspirasyon</label>
+              <select id="expirationSelect">
+                <option value="auto" selected>Oto (menm ak Timeframe)</option>
+                <option value="15">15 Segonn</option>
+                <option value="30">30 Segonn</option>
+                <option value="60">1 Minit (60s)</option>
+                <option value="120">2 Minit (120s)</option>
+                <option value="180">3 Minit (180s)</option>
+                <option value="300">5 Minit (300s)</option>
+                <option value="900">15 Minit (900s)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="toggleLiveBtn" class="btn btn-live" type="button">Live Aktif (Klike pou Poz)</button>
+            <button id="forceSyncBtn" class="btn btn-ghost" type="button">Sync Kounye a</button>
+          </div>
+
+          <div class="chips-wrap">
+            <div class="chips" id="quickChips">
+              <button class="chip active" type="button" data-asset="EURUSD_otc">EURUSD_otc</button>
+              <button class="chip" type="button" data-asset="GBPUSD_otc">GBPUSD_otc</button>
+              <button class="chip" type="button" data-asset="USDJPY_otc">USDJPY_otc</button>
+              <button class="chip" type="button" data-asset="AUDUSD_otc">AUDUSD_otc</button>
+              <button class="chip" type="button" data-asset="BTCUSD_otc">BTCUSD_otc</button>
+              <button class="chip" type="button" data-asset="XAUUSD_otc">XAUUSD_otc</button>
+            </div>
+            <div class="chips" id="historyChips"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="signal-box">
+            <div>
+              <div class="card-title">Siyal & Ekspirasyon</div>
+              <div id="signalBanner" class="signal-banner wait">
+                <div>
+                  <div id="signalWord" class="signal-word">ATTENDRE</div>
+                  <div id="signalReason" class="signal-reason">Ap tann done bouji yo...</div>
+                </div>
+                <div id="confBadge" class="conf-badge">0%</div>
+              </div>
+            </div>
+
+            <div class="exp-grid">
+              <div class="mini-box">
+                <small>Lè Ekspirasyon (Expiration)</small>
+                <strong id="expTimeVal">--:--:--</strong>
+              </div>
+              <div class="mini-box">
+                <small>Dat & Dekont</small>
+                <strong id="expMetaVal">-- • 0s</strong>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="controls">
-        <input id="assetInput" list="assetsList" type="text" value="EURUSD_otc" placeholder="Tape nenpòt mache" />
-        <datalist id="assetsList">
-          <option value="EURUSD_otc"></option>
-          <option value="GBPUSD_otc"></option>
-          <option value="USDJPY_otc"></option>
-          <option value="AUDUSD_otc"></option>
-          <option value="EURGBP_otc"></option>
-          <option value="BTCUSD_otc"></option>
-        </datalist>
-
-        <select id="timeframeSelect">
-          <option value="5">S5 (5s)</option>
-          <option value="15">S15 (15s)</option>
-          <option value="30">S30 (30s)</option>
-          <option value="60" selected>M1 (60s)</option>
-          <option value="300">M5 (300s)</option>
-          <option value="900">M15 (900s)</option>
-          <option value="3600">H1 (3600s)</option>
-        </select>
-
-        <button id="fetchBtn" type="button">Pran Bouji</button>
-      </div>
-
-      <div class="quick-assets" id="quickAssets">
-        <button class="chip active" type="button" data-asset="EURUSD_otc">EURUSD_otc</button>
-        <button class="chip" type="button" data-asset="GBPUSD_otc">GBPUSD_otc</button>
-        <button class="chip" type="button" data-asset="USDJPY_otc">USDJPY_otc</button>
-        <button class="chip" type="button" data-asset="AUDUSD_otc">AUDUSD_otc</button>
-        <button class="chip" type="button" data-asset="BTCUSD_otc">BTCUSD_otc</button>
-      </div>
-
-      <div class="stats">
-        <div class="stat">
+      <div class="stats-row">
+        <div class="stat-card">
           <small>Mache Aktif</small>
           <strong id="activeAssetVal">EURUSD_otc</strong>
         </div>
-        <div class="stat">
+        <div class="stat-card">
           <small>Balans</small>
           <strong id="balanceVal">—</strong>
         </div>
-        <div class="stat">
+        <div class="stat-card">
+          <small>Timeframe / Exp</small>
+          <strong id="activeTfVal">60s • 60s</strong>
+        </div>
+        <div class="stat-card">
           <small>Kantite Bouji</small>
           <strong id="candlesCount">0</strong>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <small style="color: var(--muted); display: block; margin-bottom: 8px;">Repons Sèvè (san ping)</small>
-      <pre id="output">Ap tann koneksyon WebSocket...</pre>
-    </div>
+    <!-- ONGLET 2: GRAFIK & ENDIKATÈ -->
+    <section id="tab-chart" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Grafik Bouji (Candlestick) + EMA 9 / EMA 21</div>
+        <canvas id="candleChart" width="940" height="310"></canvas>
+        <div class="legend">
+          <span><strong style="color:#22c55e;">■</strong> Bouji Vèt (Close ≥ Open)</span>
+          <span><strong style="color:#ef4444;">■</strong> Bouji Wouj (Close &lt; Open)</span>
+          <span><strong style="color:#38bdf8;">—</strong> EMA 9</span>
+          <span><strong style="color:#c084fc;">—</strong> EMA 21</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Valè Endikatè Aktif</div>
+        <div class="ind-row">
+          <div class="mini-box">
+            <small>EMA 9</small>
+            <strong id="ema9Val">—</strong>
+          </div>
+          <div class="mini-box">
+            <small>EMA 21</small>
+            <strong id="ema21Val">—</strong>
+          </div>
+          <div class="mini-box">
+            <small>RSI (14)</small>
+            <strong id="rsiVal">—</strong>
+          </div>
+          <div class="mini-box">
+            <small>Dènye Close</small>
+            <strong id="lastCloseVal">—</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 3: REPONS SÈVÈ -->
+    <section id="tab-logs" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Repons Sèvè (san ping)</div>
+        <pre id="output">Ap tann koneksyon WebSocket...</pre>
+      </div>
+    </section>
   </div>
 
   <script>
     const WS_URL = "wss://pocket-opt.onrender.com/ws";
-    const statusBadge = document.getElementById("statusBadge");
+    const LIVE_INTERVAL_MS = 4000;
+
+    const livePill = document.getElementById("livePill");
+    const clockPill = document.getElementById("clockPill");
+    const statusPill = document.getElementById("statusPill");
+    const statusText = document.getElementById("statusText");
+
     const assetInput = document.getElementById("assetInput");
+    const allAssetsList = document.getElementById("allAssetsList");
     const timeframeSelect = document.getElementById("timeframeSelect");
-    const fetchBtn = document.getElementById("fetchBtn");
-    const quickAssets = document.getElementById("quickAssets");
+    const expirationSelect = document.getElementById("expirationSelect");
+    const toggleLiveBtn = document.getElementById("toggleLiveBtn");
+    const forceSyncBtn = document.getElementById("forceSyncBtn");
+    const quickChips = document.getElementById("quickChips");
+    const historyChips = document.getElementById("historyChips");
+
+    const signalBanner = document.getElementById("signalBanner");
+    const signalWord = document.getElementById("signalWord");
+    const signalReason = document.getElementById("signalReason");
+    const confBadge = document.getElementById("confBadge");
+    const expTimeVal = document.getElementById("expTimeVal");
+    const expMetaVal = document.getElementById("expMetaVal");
+
     const activeAssetVal = document.getElementById("activeAssetVal");
     const balanceVal = document.getElementById("balanceVal");
+    const activeTfVal = document.getElementById("activeTfVal");
     const candlesCount = document.getElementById("candlesCount");
+
+    const ema9Val = document.getElementById("ema9Val");
+    const ema21Val = document.getElementById("ema21Val");
+    const rsiVal = document.getElementById("rsiVal");
+    const lastCloseVal = document.getElementById("lastCloseVal");
     const output = document.getElementById("output");
+    const canvas = document.getElementById("candleChart");
+    const ctx = canvas.getContext("2d");
 
     let socket;
     let reconnectTimer;
+    let liveTimer = null;
+    let isLive = true;
+    let latestParsedCandles = [];
+    let savedAssets = JSON.parse(localStorage.getItem("psb_assets") || "[]");
 
-    function setStatus(text, type = "") {
-      statusBadge.textContent = text;
-      statusBadge.className = `badge ${type}`.trim();
+    // Onglet navigation
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        const panel = document.getElementById(`tab-${btn.dataset.tab}`);
+        if (panel) panel.classList.add("active");
+        if (btn.dataset.tab === "chart") drawChart(latestParsedCandles);
+      });
+    });
+
+    function setStatus(text, mode = "") {
+      statusText.textContent = text;
+      statusPill.className = `pill ${mode}`.trim();
     }
 
-    function syncActiveChip(assetName) {
-      document.querySelectorAll("#quickAssets .chip").forEach((btn) => {
+    function updateLiveBadge() {
+      if (isLive) {
+        livePill.textContent = "● LIVE (4s)";
+        livePill.className = "pill live";
+        toggleLiveBtn.textContent = "Live Aktif (Klike pou Poz)";
+        toggleLiveBtn.className = "btn btn-live";
+      } else {
+        livePill.textContent = "❚❚ POZ";
+        livePill.className = "pill";
+        toggleLiveBtn.textContent = "Reprenn Mòd Live";
+        toggleLiveBtn.className = "btn btn-live paused";
+      }
+    }
+
+    function saveAssetToHistory(assetName) {
+      if (!assetName) return;
+      savedAssets = [assetName, ...savedAssets.filter(a => a !== assetName)].slice(0, 12);
+      localStorage.setItem("psb_assets", JSON.stringify(savedAssets));
+
+      if (![...allAssetsList.options].some(o => o.value === assetName)) {
+        const opt = document.createElement("option");
+        opt.value = assetName;
+        allAssetsList.appendChild(opt);
+      }
+      renderHistoryChips(assetName);
+    }
+
+    function renderHistoryChips(activeAsset) {
+      historyChips.innerHTML = "";
+      savedAssets.forEach((asset) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip ${asset === activeAsset ? "active" : ""}`;
+        btn.dataset.asset = asset;
+        btn.textContent = `★ ${asset}`;
+        historyChips.appendChild(btn);
+      });
+    }
+
+    function syncQuickChips(assetName) {
+      document.querySelectorAll("#quickChips .chip").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.asset === assetName);
       });
+      renderHistoryChips(assetName);
+    }
+
+    function getExpirationSeconds() {
+      const tf = Number(timeframeSelect.value || 60);
+      if (expirationSelect.value === "auto") return tf;
+      return Number(expirationSelect.value || tf);
+    }
+
+    function updateExpirationClock() {
+      const now = new Date();
+      clockPill.textContent = now.toLocaleTimeString();
+
+      const expSec = getExpirationSeconds();
+      const nowEpoch = Math.floor(now.getTime() / 1000);
+      const nextExpEpoch = (Math.floor(nowEpoch / expSec) + 1) * expSec;
+      const expDate = new Date(nextExpEpoch * 1000);
+      const rem = Math.max(0, nextExpEpoch - nowEpoch);
+      const dateStr = expDate.toLocaleDateString(undefined, { month: "short", day: "2-digit" });
+
+      expTimeVal.textContent = expDate.toLocaleTimeString();
+      expMetaVal.textContent = `${dateStr} • ${rem}s`;
+    }
+
+    function parseCandleItem(item) {
+      if (item && typeof item === "object") {
+        return {
+          open: Number(item.open),
+          high: Number(item.high),
+          low: Number(item.low),
+          close: Number(item.close)
+        };
+      }
+      if (typeof item === "string") {
+        const openM = item.match(/open=([0-9.]+)/i);
+        const highM = item.match(/high=([0-9.]+)/i);
+        const lowM = item.match(/low=([0-9.]+)/i);
+        const closeM = item.match(/close=([0-9.]+)/i);
+        if (openM && closeM) {
+          return {
+            open: Number(openM[1]),
+            high: highM ? Number(highM[1]) : Math.max(Number(openM[1]), Number(closeM[1])),
+            low: lowM ? Number(lowM[1]) : Math.min(Number(openM[1]), Number(closeM[1])),
+            close: Number(closeM[1])
+          };
+        }
+      }
+      return null;
+    }
+
+    function calcEMA(values, period) {
+      if (!values.length) return null;
+      const k = 2 / (period + 1);
+      let ema = values[0];
+      for (let i = 1; i < values.length; i++) {
+        ema = values[i] * k + ema * (1 - k);
+      }
+      return ema;
+    }
+
+    function calcRSI(closes, period = 14) {
+      if (closes.length <= period) return 50;
+      let gains = 0;
+      let losses = 0;
+      for (let i = closes.length - period; i < closes.length; i++) {
+        const diff = closes[i] - closes[i - 1];
+        if (diff >= 0) gains += diff;
+        else losses -= diff;
+      }
+      if (losses === 0) return 100;
+      const rs = (gains / period) / (losses / period);
+      return 100 - (100 / (1 + rs));
+    }
+
+    function drawChart(candles) {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = "#0c111d";
+      ctx.fillRect(0, 0, w, h);
+
+      if (!candles || candles.length < 2) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "14px sans-serif";
+        ctx.fillText("Ap tann bouji pou trase grafik la...", 24, 40);
+        return;
+      }
+
+      const slice = candles.slice(-55);
+      const lows = slice.map(c => c.low);
+      const highs = slice.map(c => c.high);
+      const minP = Math.min(...lows);
+      const maxP = Math.max(...highs);
+      const padTop = 22;
+      const padBottom = 24;
+      const padLeft = 14;
+      const padRight = 76;
+      const plotW = w - padLeft - padRight;
+      const plotH = h - padTop - padBottom;
+      const range = maxP - minP || 1e-6;
+
+      const yOf = (price) => padTop + ((maxP - price) / range) * plotH;
+
+      // Liy orizontal gid
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const gy = padTop + (i / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, gy);
+        ctx.lineTo(w - padRight, gy);
+        ctx.stroke();
+
+        const priceLabel = maxP - (i / 4) * range;
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px monospace";
+        ctx.fillText(priceLabel.toFixed(5), w - padRight + 8, gy + 4);
+      }
+
+      const step = plotW / slice.length;
+      const bodyW = Math.max(3, Math.min(12, step * 0.62));
+
+      slice.forEach((c, idx) => {
+        const cx = padLeft + idx * step + step / 2;
+        const yHigh = yOf(c.high);
+        const yLow = yOf(c.low);
+        const yOpen = yOf(c.open);
+        const yClose = yOf(c.close);
+        const isBull = c.close >= c.open;
+        const color = isBull ? "#22c55e" : "#ef4444";
+
+        // Mèch
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, yHigh);
+        ctx.lineTo(cx, yLow);
+        ctx.stroke();
+
+        // Kò bouji
+        ctx.fillStyle = color;
+        const topY = Math.min(yOpen, yClose);
+        const rectH = Math.max(2, Math.abs(yClose - yOpen));
+        ctx.fillRect(cx - bodyW / 2, topY, bodyW, rectH);
+      });
+
+      // Liy EMA 9 ak EMA 21
+      const allCloses = candles.map(c => c.close);
+      const drawEmaLine = (period, strokeColor) => {
+        const pts = [];
+        const startIdx = Math.max(0, candles.length - slice.length);
+        for (let i = 0; i < slice.length; i++) {
+          const sub = allCloses.slice(0, startIdx + i + 1);
+          const val = calcEMA(sub.slice(-40), period);
+          const cx = padLeft + i * step + step / 2;
+          pts.push({ x: cx, y: yOf(val) });
+        }
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+      };
+
+      drawEmaLine(9, "#38bdf8");
+      drawEmaLine(21, "#c084fc");
+    }
+
+    function renderSignal(rawCandles) {
+      const parsed = (Array.isArray(rawCandles) ? rawCandles : [])
+        .map(parseCandleItem)
+        .filter(c => c && Number.isFinite(c.close) && Number.isFinite(c.open));
+
+      latestParsedCandles = parsed;
+      drawChart(parsed);
+
+      if (parsed.length < 22) {
+        signalBanner.className = "signal-banner wait";
+        signalWord.textContent = "ATTENDRE";
+        confBadge.textContent = "0%";
+        signalReason.textContent = `Pa gen ase bouji valid (${parsed.length}/22)`;
+        return;
+      }
+
+      const closes = parsed.map(c => c.close);
+      const last = parsed[parsed.length - 1];
+      const ema9 = calcEMA(closes.slice(-25), 9);
+      const ema21 = calcEMA(closes.slice(-35), 21);
+      const rsi = calcRSI(closes, 14);
+
+      ema9Val.textContent = ema9.toFixed(5);
+      ema21Val.textContent = ema21.toFixed(5);
+      rsiVal.textContent = rsi.toFixed(1);
+      lastCloseVal.textContent = last.close.toFixed(5);
+
+      let scoreBuy = 0;
+      let scoreSell = 0;
+      const reasons = [];
+
+      if (ema9 > ema21) {
+        scoreBuy += 40;
+        reasons.push("EMA9 > EMA21");
+      } else if (ema9 < ema21) {
+        scoreSell += 40;
+        reasons.push("EMA9 < EMA21");
+      }
+
+      if (rsi < 35) {
+        scoreBuy += 35;
+        reasons.push(`RSI ${rsi.toFixed(1)} (oversold)`);
+      } else if (rsi > 65) {
+        scoreSell += 35;
+        reasons.push(`RSI ${rsi.toFixed(1)} (overbought)`);
+      } else if (rsi >= 50) {
+        scoreBuy += 15;
+      } else {
+        scoreSell += 15;
+      }
+
+      if (last.close > last.open) {
+        scoreBuy += 25;
+        reasons.push("Bouji vèt");
+      } else if (last.close < last.open) {
+        scoreSell += 25;
+        reasons.push("Bouji wouj");
+      }
+
+      if (scoreBuy >= 65 && scoreBuy > scoreSell) {
+        signalBanner.className = "signal-banner buy";
+        signalWord.textContent = "BUY";
+        confBadge.textContent = `${Math.min(scoreBuy, 100)}%`;
+        signalReason.textContent = reasons.join(" • ");
+      } else if (scoreSell >= 65 && scoreSell > scoreBuy) {
+        signalBanner.className = "signal-banner sell";
+        signalWord.textContent = "SELL";
+        confBadge.textContent = `${Math.min(scoreSell, 100)}%`;
+        signalReason.textContent = reasons.join(" • ");
+      } else {
+        signalBanner.className = "signal-banner wait";
+        signalWord.textContent = "ATTENDRE";
+        confBadge.textContent = `${Math.max(scoreBuy, scoreSell)}%`;
+        signalReason.textContent = reasons.length ? reasons.join(" • ") : "Mache endesi";
+      }
     }
 
     function requestCandles() {
       const chosenAsset = (assetInput.value || "").trim() || "EURUSD_otc";
       const chosenTf = Number(timeframeSelect.value || 60);
+      const chosenExp = getExpirationSeconds();
+
       assetInput.value = chosenAsset;
       activeAssetVal.textContent = chosenAsset;
-      syncActiveChip(chosenAsset);
+      activeTfVal.textContent = `${chosenTf}s • ${chosenExp}s`;
+      saveAssetToHistory(chosenAsset);
+      syncQuickChips(chosenAsset);
+      updateExpirationClock();
 
-      if (!socket || socket.readyState !== WebSocket.OPEN) {
-        output.textContent = "WebSocket poko ouvri.";
-        return;
-      }
+      if (!socket || socket.readyState !== WebSocket.OPEN) return;
 
       socket.send(JSON.stringify({
         action: "get_candles",
         asset: chosenAsset,
-        timeframe: chosenTf
+        timeframe: chosenTf,
+        expiration: chosenExp
       }));
+    }
+
+    function startLiveLoop() {
+      clearInterval(liveTimer);
+      if (!isLive) return;
+      requestCandles();
+      liveTimer = setInterval(requestCandles, LIVE_INTERVAL_MS);
     }
 
     function connectWS() {
       clearTimeout(reconnectTimer);
-      setStatus("Ap konekte...");
+      setStatus("Ap konekte...", "");
       socket = new WebSocket(WS_URL);
 
       socket.onopen = () => {
         setStatus("Konekte", "ok");
-        requestCandles();
+        startLiveLoop();
       };
 
       socket.onmessage = (event) => {
@@ -180,14 +1001,17 @@
         if (msg.type === "ping") return;
 
         if (msg.type === "candles") {
+          setStatus("Konekte", "ok");
           if (msg.asset) {
             activeAssetVal.textContent = msg.asset;
+            saveAssetToHistory(msg.asset);
           }
           if (msg.balance !== null && msg.balance !== undefined) {
             balanceVal.textContent = msg.balance;
           }
           const list = Array.isArray(msg.candles) ? msg.candles : [];
           candlesCount.textContent = list.length;
+          renderSignal(list);
         }
 
         if (msg.type === "error") {
@@ -202,18 +1026,37 @@
       };
 
       socket.onclose = () => {
-        setStatus("Dekonekte — rekoneksyon...", "err");
+        clearInterval(liveTimer);
+        setStatus("Dekonekte...", "err");
         reconnectTimer = setTimeout(connectWS, 3000);
       };
     }
 
-    quickAssets.addEventListener("click", (e) => {
+    toggleLiveBtn.addEventListener("click", () => {
+      isLive = !isLive;
+      updateLiveBadge();
+      if (isLive) startLiveLoop();
+      else clearInterval(liveTimer);
+    });
+
+    forceSyncBtn.addEventListener("click", requestCandles);
+
+    quickChips.addEventListener("click", (e) => {
       const chip = e.target.closest(".chip");
       if (!chip) return;
       assetInput.value = chip.dataset.asset;
       requestCandles();
     });
 
+    historyChips.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      assetInput.value = chip.dataset.asset;
+      requestCandles();
+    });
+
+    timeframeSelect.addEventListener("change", requestCandles);
+    expirationSelect.addEventListener("change", updateExpirationClock);
     assetInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -221,7 +1064,10 @@
       }
     });
 
-    fetchBtn.addEventListener("click", requestCandles);
+    updateLiveBadge();
+    renderHistoryChips(assetInput.value);
+    updateExpirationClock();
+    setInterval(updateExpirationClock, 1000);
     connectWS();
   </script>
 </body>
