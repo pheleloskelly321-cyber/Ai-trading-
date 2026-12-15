@@ -378,7 +378,7 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      max-height: 92px;
+      max-height: 110px;
       overflow-y: auto;
     }
 
@@ -452,7 +452,7 @@
         <div class="badge-7x">7X</div>
         <div>
           <h1>7X Signal Radar PRO</h1>
-          <small>Auto OTC WebSocket • RSI + EMA + PSAR • Gemini</small>
+          <small>OTC List • RSI + EMA + PSAR • gemini-3.1-flash-lite</small>
         </div>
       </div>
       <div class="status-pills">
@@ -466,7 +466,7 @@
       <div id="signalBanner" class="signal-top wait">
         <div>
           <div id="signalText" class="signal-label">ATTENDRE</div>
-          <div id="signalDesc" class="signal-sub">Ap tann ase bouji oswa peze analize lè expiration pare...</div>
+          <div id="signalDesc" class="signal-sub">Chwazi pè OTC & expiration, apresa analize mache a...</div>
         </div>
         <div class="exp-box">
           <strong id="expClock">--:--:--</strong>
@@ -517,7 +517,7 @@
         <button id="autoModeBtn" class="auto-btn" type="button">Oto-Bot: OFF</button>
       </div>
 
-      <div id="aiResultBox" class="ai-box">Analiz AI a ap parèt isit la. Lè yon siyal BUY/SELL soti, bot la ap tann expiration an fini anvan l ba w yon lòt siyal.</div>
+      <div id="aiResultBox" class="ai-box">Analiz AI a ap parèt isit la. Lè yon siyal BUY/SELL soti, bot la ap tann expiration trade la fini anvan l ba w yon lòt siyal.</div>
     </section>
 
     <!-- ISTORIK SIYAL YO -->
@@ -528,17 +528,17 @@
       </div>
     </section>
 
-    <!-- KÒMAND (PÈ LAJAN OTC RALE NAN WEBSOCKET, TIMEFRAME, EXPIRATION) -->
+    <!-- KÒMAND (LIS OTC, TIMEFRAME, EXPIRATION) -->
     <section class="card">
       <div class="section-label">
-        <span>Mache OTC (Auto WebSocket), Timeframe & Expiration</span>
-        <span id="otcCountBadge" style="color: var(--accent);">0 OTC rale</span>
+        <span>Mache OTC, Timeframe & Expiration</span>
+        <span id="otcCountBadge" style="color: var(--accent);">0 OTC</span>
       </div>
 
       <div class="cmd-grid">
         <div class="field">
           <label for="pairInput">Pè Lajan / Mache OTC</label>
-          <input id="pairInput" list="pairsDatalist" type="text" value="EURUSD_otc" placeholder="Chwazi oswa tape pè OTC..." />
+          <input id="pairInput" list="pairsDatalist" type="text" value="EUR/USD_otc" placeholder="Chwazi pè OTC..." />
           <datalist id="pairsDatalist"></datalist>
         </div>
 
@@ -570,12 +570,12 @@
         </div>
       </div>
 
-      <div class="chips" id="wsPairChips"></div>
+      <div class="chips" id="otcChips"></div>
 
       <div class="mini-stats">
         <div class="mini-stat">
           <small>Pè Aktif</small>
-          <strong id="activePairStat">EURUSD_otc</strong>
+          <strong id="activePairStat">EUR/USD_otc</strong>
         </div>
         <div class="mini-stat">
           <small>Balans</small>
@@ -603,6 +603,64 @@
     const GEMINI_MODEL = "gemini-3.1-flash-lite";
     const KEY_STORAGE_NAME = "radar_gemini_api_key_v1";
 
+    // Tout pè OTC ki soti nan ekran PocketOption ou pataje yo
+    const DEFAULT_OTC_PAIRS = [
+      "EUR/USD_otc",
+      "AED/CNY_otc",
+      "AUD/CAD_otc",
+      "AUD/NZD_otc",
+      "AUD/USD_otc",
+      "BHD/CNY_otc",
+      "CAD/CHF_otc",
+      "CHF/NOK_otc",
+      "EUR/GBP_otc",
+      "EUR/HUF_otc",
+      "EUR/JPY_otc",
+      "EUR/RUB_otc",
+      "GBP/AUD_otc",
+      "LBP/USD_otc",
+      "NZD/JPY_otc",
+      "NZD/USD_otc",
+      "TND/USD_otc",
+      "UAH/USD_otc",
+      "USD/ARS_otc",
+      "USD/BDT_otc",
+      "USD/CAD_otc",
+      "USD/DZD_otc",
+      "USD/EGP_otc",
+      "USD/INR_otc",
+      "USD/PHP_otc",
+      "USD/PKR_otc",
+      "USD/RUB_otc",
+      "USD/THB_otc",
+      "USD/VND_otc",
+      "ZAR/USD_otc",
+      "AUD/JPY_otc",
+      "CAD/JPY_otc",
+      "EUR/CHF_otc",
+      "QAR/CNY_otc",
+      "AUD/CHF_otc",
+      "GBP/USD_otc",
+      "USD/CLP_otc",
+      "USD/COP_otc",
+      "USD/BRL_otc",
+      "USD/IDR_otc",
+      "USD/SGD_otc",
+      "USD/JPY_otc",
+      "EUR/TRY_otc",
+      "USD/CHF_otc",
+      "USD/MYR_otc",
+      "JOD/CNY_otc",
+      "SAR/CNY_otc",
+      "USD/CNH_otc",
+      "MAD/USD_otc",
+      "YER/USD_otc",
+      "CHF/JPY_otc",
+      "KES/USD_otc",
+      "GBP/JPY_otc",
+      "USD/MXN_otc"
+    ];
+
     const clockPill = document.getElementById("clockPill");
     const wsPill = document.getElementById("wsPill");
     const signalBanner = document.getElementById("signalBanner");
@@ -629,7 +687,7 @@
 
     const pairInput = document.getElementById("pairInput");
     const pairsDatalist = document.getElementById("pairsDatalist");
-    const wsPairChips = document.getElementById("wsPairChips");
+    const otcChips = document.getElementById("otcChips");
     const otcCountBadge = document.getElementById("otcCountBadge");
     const tfSelect = document.getElementById("tfSelect");
     const expSelect = document.getElementById("expSelect");
@@ -644,16 +702,15 @@
     let reconnectTimer = null;
     let livePollTimer = null;
 
-    // Done mache ki soti nan WebSocket la
     let parsedCandles = [];
     let livePrice = null;
     let displayPrice = null;
     let latestIndicators = null;
-    let discoveredOtcPairs = new Set(["EURUSD_otc"]);
+    let otcPairsList = [...DEFAULT_OTC_PAIRS];
     let signalHistory = [];
 
     // Kontwòl Expiration & Trade Lock
-    let activeTrade = null; // { direction: "BUY" | "SELL", pair, expEpoch, startPrice }
+    let activeTrade = null;
     let lastSignalExpEpoch = 0;
     let autoBotEnabled = false;
     let isAnalyzing = false;
@@ -736,51 +793,11 @@
       return Boolean(activeTrade && nowEpoch < activeTrade.expEpoch);
     }
 
-    // --- RALE TOUT PÈ OTC YO OTOMATIKMAN APATI WEBSOCKET LA ---
-    function registerOtcPair(rawName) {
-      if (!rawName || typeof rawName !== "string") return;
-      const clean = rawName.trim();
-      if (!clean) return;
-      if (clean.toLowerCase().includes("otc") || clean.includes("_") || clean.includes("/")) {
-        const beforeSize = discoveredOtcPairs.size;
-        discoveredOtcPairs.add(clean);
-        if (discoveredOtcPairs.size !== beforeSize) {
-          renderDiscoveredPairs();
-        }
-      }
-    }
-
-    function harvestPairsFromPayload(obj) {
-      if (!obj || typeof obj !== "object") return;
-      if (typeof obj.asset === "string") registerOtcPair(obj.asset);
-      if (typeof obj.pair === "string") registerOtcPair(obj.pair);
-      if (typeof obj.symbol === "string") registerOtcPair(obj.symbol);
-
-      const listKeys = ["assets", "otc_assets", "pairs", "markets", "symbols"];
-      for (const k of listKeys) {
-        if (Array.isArray(obj[k])) {
-          obj[k].forEach(item => {
-            if (typeof item === "string") registerOtcPair(item);
-            else if (item && typeof item === "object") {
-              registerOtcPair(item.asset || item.pair || item.symbol || item.name || "");
-            }
-          });
-        }
-      }
-
-      if (obj.data && typeof obj.data === "object") {
-        harvestPairsFromPayload(obj.data);
-      }
-    }
-
-    function renderDiscoveredPairs() {
+    function renderOtcPairs() {
       const active = (pairInput.value || "").trim();
-      const sorted = Array.from(discoveredOtcPairs).sort((a, b) => a.localeCompare(b));
-
-      otcCountBadge.textContent = `${sorted.length} OTC rale`;
-      pairsDatalist.innerHTML = sorted.map(p => `<option value="${p}"></option>`).join("");
-
-      wsPairChips.innerHTML = sorted.map(p => `
+      otcCountBadge.textContent = `${otcPairsList.length} OTC`;
+      pairsDatalist.innerHTML = otcPairsList.map(p => `<option value="${p}"></option>`).join("");
+      otcChips.innerHTML = otcPairsList.map(p => `
         <button class="chip ${p === active ? "active" : ""}" type="button" data-pair="${p}">${p}</button>
       `).join("");
     }
@@ -943,7 +960,7 @@
       return null;
     }
 
-    // --- GRAFIK LIVE AK REQUESTANIMATIONFRAME ---
+    // --- GRAFIK LIVE ---
     function getLiveCandlesSnapshot() {
       if (!parsedCandles.length) return [];
       const copy = parsedCandles.map(c => ({ ...c }));
@@ -1061,7 +1078,6 @@
         });
       }
 
-      // Liy pri live orizontal
       const lastPrice = slice[slice.length - 1].close;
       const yLast = toY(lastPrice);
       const isBullLast = slice[slice.length - 1].close >= slice[slice.length - 1].open;
@@ -1120,7 +1136,6 @@
 
       if (reason) signalDesc.textContent = reason;
 
-      // Bloke nouvo siyal jiskaske expiration trade la fini
       if ((cleanSig === "BUY" || cleanSig === "SELL") && expEpoch > Math.floor(Date.now() / 1000)) {
         const expDate = new Date(expEpoch * 1000);
         const expLabel = expDate.toLocaleTimeString();
@@ -1141,9 +1156,7 @@
 
       const nowEpoch = Math.floor(now.getTime() / 1000);
       const tf = Number(tfSelect.value || 60);
-      const expSec = getExpirationSec();
 
-      // Si gen yon trade aktif, montre expiration trade sa a jiskaske l fini
       let targetExpEpoch = getNextExpirationEpoch();
       if (activeTrade) {
         if (nowEpoch < activeTrade.expEpoch) {
@@ -1153,7 +1166,6 @@
           analyzeBtn.disabled = true;
           analyzeBtn.textContent = `Tann expiration trade (${Math.max(0, activeTrade.expEpoch - nowEpoch)}s)...`;
         } else {
-          // Trade la fini! Debloke bot la
           const finishedTrade = activeTrade;
           activeTrade = null;
           tradeLockStat.textContent = "LIB ✓";
@@ -1185,7 +1197,6 @@
       expClock.textContent = expDate.toLocaleTimeString();
       expSub.textContent = `${dateShort} • ${rem}s`;
 
-      // Oto-Bot deklanche sèlman lè pa gen trade an kou epi expiration sa a poko resevwa siyal
       const secIntoCandle = nowEpoch % tf;
       if (
         autoBotEnabled &&
@@ -1208,7 +1219,7 @@
       }
 
       const apiKey = getActiveGeminiKey();
-      const pair = (pairInput.value || "").trim() || "EURUSD_otc";
+      const pair = (pairInput.value || "").trim() || "EUR/USD_otc";
       const tf = Number(tfSelect.value || 60);
       const expSec = getExpirationSec();
       const expEpoch = getNextExpirationEpoch();
@@ -1296,14 +1307,16 @@
     }
 
     function sendMarketRequest() {
-      const pair = (pairInput.value || "").trim() || "EURUSD_otc";
+      const pair = (pairInput.value || "").trim() || "EUR/USD_otc";
       const tf = Number(tfSelect.value || 60);
       const expSec = getExpirationSec();
 
       pairInput.value = pair;
       activePairStat.textContent = pair;
-      registerOtcPair(pair);
-      renderDiscoveredPairs();
+      if (!otcPairsList.includes(pair)) {
+        otcPairsList.unshift(pair);
+      }
+      renderOtcPairs();
       updateClockAndExp();
 
       if (!socket || socket.readyState !== WebSocket.OPEN) return;
@@ -1323,8 +1336,6 @@
 
       socket.onopen = () => {
         setWsPill("Konekte", "ok");
-        // Mande lis pè OTC yo si sèvè a sipòte li + mande bouji pè aktif la
-        socket.send(JSON.stringify({ action: "get_assets" }));
         sendMarketRequest();
         clearInterval(livePollTimer);
         livePollTimer = setInterval(sendMarketRequest, 2000);
@@ -1341,9 +1352,6 @@
 
         if (msg.type === "ping") return;
 
-        harvestPairsFromPayload(msg);
-
-        // Si gen tick pri live sèlman
         const tickVal = Number(msg.price ?? msg.last ?? msg.close);
         if (!Number.isNaN(tickVal) && tickVal > 0 && (!msg.asset || msg.asset === (pairInput.value || "").trim())) {
           livePrice = tickVal;
@@ -1355,7 +1363,6 @@
           setWsPill("Konekte", "ok");
           if (msg.asset) {
             activePairStat.textContent = msg.asset;
-            registerOtcPair(msg.asset);
           }
           if (msg.balance !== null && msg.balance !== undefined) {
             balanceStat.textContent = msg.balance;
@@ -1398,7 +1405,7 @@
 
     analyzeBtn.addEventListener("click", () => runBotCycle(false));
 
-    wsPairChips.addEventListener("click", (e) => {
+    otcChips.addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
       pairInput.value = btn.dataset.pair;
@@ -1432,7 +1439,7 @@
 
     expSelect.addEventListener("change", updateClockAndExp);
 
-    renderDiscoveredPairs();
+    renderOtcPairs();
     updateClockAndExp();
     setInterval(updateClockAndExp, 1000);
     connectSocket();
