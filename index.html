@@ -124,10 +124,11 @@
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--wait-bg);
+      transition: all 0.25s ease;
     }
 
-    .signal-top.buy { background: var(--buy-bg); border-color: rgba(34, 197, 94, 0.45); }
-    .signal-top.sell { background: var(--sell-bg); border-color: rgba(239, 68, 68, 0.45); }
+    .signal-top.buy { background: var(--buy-bg); border-color: rgba(34, 197, 94, 0.55); box-shadow: 0 0 20px rgba(34, 197, 94, 0.15); }
+    .signal-top.sell { background: var(--sell-bg); border-color: rgba(239, 68, 68, 0.55); box-shadow: 0 0 20px rgba(239, 68, 68, 0.15); }
 
     .signal-label {
       font-size: 24px;
@@ -160,13 +161,68 @@
       font-size: 11px;
     }
 
+    .ind-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .ind-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ind-box small {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .ind-box strong {
+      font-size: 13px;
+    }
+
     canvas {
       width: 100%;
-      height: 250px;
+      height: 260px;
       display: block;
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 12px;
+    }
+
+    .legend-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .legend-items {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-items span::before {
+      content: "● ";
+    }
+
+    .leg-ema9::before { color: #38bdf8; }
+    .leg-ema21::before { color: #f59e0b; }
+    .leg-psar::before { color: #a855f7; }
+
+    .live-badge {
+      color: var(--buy);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
     }
 
     .api-row {
@@ -191,6 +247,12 @@
       border-color: var(--accent);
     }
 
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+    }
+
     .analyze-btn {
       width: 100%;
       padding: 13px 16px;
@@ -198,7 +260,7 @@
       border-radius: 12px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.02em;
       cursor: pointer;
@@ -206,8 +268,26 @@
     }
 
     .analyze-btn:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
+    }
+
+    .auto-btn {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .auto-btn.active {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: var(--buy);
+      color: var(--buy);
     }
 
     .ai-box {
@@ -221,12 +301,44 @@
       white-space: pre-wrap;
     }
 
+    .history-list {
+      display: grid;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .hist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .hist-tag {
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .hist-tag.BUY { background: var(--buy-bg); color: var(--buy); }
+    .hist-tag.SELL { background: var(--sell-bg); color: var(--sell); }
+    .hist-tag.ATTENDRE { background: var(--wait-bg); color: var(--wait); }
+
     .section-label {
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
       font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .cmd-grid {
@@ -266,6 +378,8 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+      max-height: 92px;
+      overflow-y: auto;
     }
 
     .chip {
@@ -315,7 +429,7 @@
       border-radius: 10px;
       padding: 10px;
       font-size: 11px;
-      max-height: 180px;
+      max-height: 150px;
       overflow: auto;
       color: #cbd5e1;
       white-space: pre-wrap;
@@ -324,7 +438,8 @@
 
     @media (max-width: 600px) {
       .cmd-grid { grid-template-columns: 1fr; }
-      .mini-stats { grid-template-columns: repeat(2, 1fr); }
+      .mini-stats, .ind-strip { grid-template-columns: repeat(2, 1fr); }
+      .action-row { grid-template-columns: 1fr; }
       .api-row { grid-template-columns: 1fr 1fr; }
       #geminiKeyInput { grid-column: 1 / -1; }
     }
@@ -336,8 +451,8 @@
       <div class="title-wrap">
         <div class="badge-7x">7X</div>
         <div>
-          <h1>7X Signal Radar</h1>
-          <small>PocketOption Bridge • gemini-3.1-flash-lite</small>
+          <h1>7X Signal Radar PRO</h1>
+          <small>Auto OTC WebSocket • RSI + EMA + PSAR • Gemini</small>
         </div>
       </div>
       <div class="status-pills">
@@ -346,12 +461,12 @@
       </div>
     </header>
 
-    <!-- ANLÈ: GRAFIK + SIYAL + CHAN API GEMINI + BOUTON ANALIZ -->
+    <!-- ANLÈ: SIYAL + ENDIKATÈ + GRAFIK LIVE + KONTWÒL BOT -->
     <section class="card">
       <div id="signalBanner" class="signal-top wait">
         <div>
           <div id="signalText" class="signal-label">ATTENDRE</div>
-          <div id="signalDesc" class="signal-sub">Mete kle API Gemini w anba a epi peze "Analize Mache"</div>
+          <div id="signalDesc" class="signal-sub">Ap tann ase bouji oswa peze analize lè expiration pare...</div>
         </div>
         <div class="exp-box">
           <strong id="expClock">--:--:--</strong>
@@ -359,7 +474,34 @@
         </div>
       </div>
 
-      <canvas id="chartCanvas" width="680" height="250"></canvas>
+      <div class="ind-strip">
+        <div class="ind-box">
+          <small>RSI (14)</small>
+          <strong id="rsiStat">—</strong>
+        </div>
+        <div class="ind-box">
+          <small>EMA 9 / 21</small>
+          <strong id="emaStat">—</strong>
+        </div>
+        <div class="ind-box">
+          <small>Parabolic SAR</small>
+          <strong id="psarStat">—</strong>
+        </div>
+        <div class="ind-box">
+          <small>Eta Trade</small>
+          <strong id="tradeLockStat">LIB</strong>
+        </div>
+      </div>
+
+      <canvas id="chartCanvas" width="680" height="260"></canvas>
+      <div class="legend-bar">
+        <div class="legend-items">
+          <span class="leg-ema9">EMA 9</span>
+          <span class="leg-ema21">EMA 21</span>
+          <span class="leg-psar">PSAR</span>
+        </div>
+        <span id="liveTickLabel" class="live-badge">● LIVE FEED</span>
+      </div>
 
       <div class="field">
         <label for="geminiKeyInput">Kle API Gemini (sove lokalman nan navigatè w)</label>
@@ -370,33 +512,34 @@
         </div>
       </div>
 
-      <button id="analyzeBtn" class="analyze-btn" type="button">Analize Mache (Gemini 3.1 Flash Lite)</button>
+      <div class="action-row">
+        <button id="analyzeBtn" class="analyze-btn" type="button">Analize Kounye a (AI + Endikatè)</button>
+        <button id="autoModeBtn" class="auto-btn" type="button">Oto-Bot: OFF</button>
+      </div>
 
-      <div id="aiResultBox" class="ai-box">Analiz AI a ap parèt isit la apre w fin peze bouton an.</div>
+      <div id="aiResultBox" class="ai-box">Analiz AI a ap parèt isit la. Lè yon siyal BUY/SELL soti, bot la ap tann expiration an fini anvan l ba w yon lòt siyal.</div>
     </section>
 
-    <!-- ANBA: KÒMAND (PÈ LAJAN, TIMEFRAME, EXPIRATION) -->
+    <!-- ISTORIK SIYAL YO -->
     <section class="card">
-      <div class="section-label">Kòmand Mache, Timeframe & Expiration</div>
+      <div class="section-label">Istorik Dènye Siyal Bot la</div>
+      <div id="historyList" class="history-list">
+        <div class="hist-item" style="color: var(--muted);">Poko gen siyal anrejistre nan sesyon sa a.</div>
+      </div>
+    </section>
+
+    <!-- KÒMAND (PÈ LAJAN OTC RALE NAN WEBSOCKET, TIMEFRAME, EXPIRATION) -->
+    <section class="card">
+      <div class="section-label">
+        <span>Mache OTC (Auto WebSocket), Timeframe & Expiration</span>
+        <span id="otcCountBadge" style="color: var(--accent);">0 OTC rale</span>
+      </div>
 
       <div class="cmd-grid">
         <div class="field">
-          <label for="pairInput">Pè Lajan / Mache</label>
-          <input id="pairInput" list="pairsDatalist" type="text" value="EURUSD_otc" placeholder="Tape nenpòt pè..." />
-          <datalist id="pairsDatalist">
-            <option value="EURUSD_otc"></option>
-            <option value="GBPUSD_otc"></option>
-            <option value="USDJPY_otc"></option>
-            <option value="AUDUSD_otc"></option>
-            <option value="USDCAD_otc"></option>
-            <option value="EURGBP_otc"></option>
-            <option value="EURJPY_otc"></option>
-            <option value="GBPJPY_otc"></option>
-            <option value="AUDCAD_otc"></option>
-            <option value="BTCUSD_otc"></option>
-            <option value="ETHUSD_otc"></option>
-            <option value="XAUUSD_otc"></option>
-          </datalist>
+          <label for="pairInput">Pè Lajan / Mache OTC</label>
+          <input id="pairInput" list="pairsDatalist" type="text" value="EURUSD_otc" placeholder="Chwazi oswa tape pè OTC..." />
+          <datalist id="pairsDatalist"></datalist>
         </div>
 
         <div class="field">
@@ -427,15 +570,7 @@
         </div>
       </div>
 
-      <div class="chips" id="pairChips">
-        <button class="chip active" type="button" data-pair="EURUSD_otc">EURUSD_otc</button>
-        <button class="chip" type="button" data-pair="GBPUSD_otc">GBPUSD_otc</button>
-        <button class="chip" type="button" data-pair="USDJPY_otc">USDJPY_otc</button>
-        <button class="chip" type="button" data-pair="AUDCAD_otc">AUDCAD_otc</button>
-        <button class="chip" type="button" data-pair="BTCUSD_otc">BTCUSD_otc</button>
-        <button class="chip" type="button" data-pair="XAUUSD_otc">XAUUSD_otc</button>
-      </div>
-      <div class="chips" id="savedPairChips"></div>
+      <div class="chips" id="wsPairChips"></div>
 
       <div class="mini-stats">
         <div class="mini-stat">
@@ -451,7 +586,7 @@
           <strong id="candlesStat">0</strong>
         </div>
         <div class="mini-stat">
-          <small>Dènye Pri</small>
+          <small>Pri Live</small>
           <strong id="priceStat">—</strong>
         </div>
       </div>
@@ -475,20 +610,29 @@
     const signalDesc = document.getElementById("signalDesc");
     const expClock = document.getElementById("expClock");
     const expSub = document.getElementById("expSub");
+    const tradeLockStat = document.getElementById("tradeLockStat");
+    const liveTickLabel = document.getElementById("liveTickLabel");
     const chartCanvas = document.getElementById("chartCanvas");
     const ctx = chartCanvas.getContext("2d");
+
     const geminiKeyInput = document.getElementById("geminiKeyInput");
     const saveKeyBtn = document.getElementById("saveKeyBtn");
     const clearKeyBtn = document.getElementById("clearKeyBtn");
     const analyzeBtn = document.getElementById("analyzeBtn");
+    const autoModeBtn = document.getElementById("autoModeBtn");
     const aiResultBox = document.getElementById("aiResultBox");
+    const historyList = document.getElementById("historyList");
+
+    const rsiStat = document.getElementById("rsiStat");
+    const emaStat = document.getElementById("emaStat");
+    const psarStat = document.getElementById("psarStat");
 
     const pairInput = document.getElementById("pairInput");
     const pairsDatalist = document.getElementById("pairsDatalist");
+    const wsPairChips = document.getElementById("wsPairChips");
+    const otcCountBadge = document.getElementById("otcCountBadge");
     const tfSelect = document.getElementById("tfSelect");
     const expSelect = document.getElementById("expSelect");
-    const pairChips = document.getElementById("pairChips");
-    const savedPairChips = document.getElementById("savedPairChips");
 
     const activePairStat = document.getElementById("activePairStat");
     const balanceStat = document.getElementById("balanceStat");
@@ -499,18 +643,50 @@
     let socket = null;
     let reconnectTimer = null;
     let livePollTimer = null;
-    let parsedCandles = [];
-    let latestBalance = null;
-    let savedPairs = JSON.parse(localStorage.getItem("radar_pairs_v1") || "[]");
 
-    // Chaje kle API ki te sove nan navigatè a (si genyen)
+    // Done mache ki soti nan WebSocket la
+    let parsedCandles = [];
+    let livePrice = null;
+    let displayPrice = null;
+    let latestIndicators = null;
+    let discoveredOtcPairs = new Set(["EURUSD_otc"]);
+    let signalHistory = [];
+
+    // Kontwòl Expiration & Trade Lock
+    let activeTrade = null; // { direction: "BUY" | "SELL", pair, expEpoch, startPrice }
+    let lastSignalExpEpoch = 0;
+    let autoBotEnabled = false;
+    let isAnalyzing = false;
+
     const savedKey = localStorage.getItem(KEY_STORAGE_NAME) || "";
-    if (savedKey) {
-      geminiKeyInput.value = savedKey;
-    }
+    if (savedKey) geminiKeyInput.value = savedKey;
 
     function getActiveGeminiKey() {
       return (geminiKeyInput.value || localStorage.getItem(KEY_STORAGE_NAME) || "").trim();
+    }
+
+    function playSignalSound(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.type = "sine";
+        if (type === "BUY") {
+          osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.12);
+        } else {
+          osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(349.23, audioCtx.currentTime + 0.12);
+        }
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.35);
+      } catch (e) {}
     }
 
     saveKeyBtn.addEventListener("click", () => {
@@ -530,6 +706,15 @@
       aiResultBox.textContent = "Kle API Gemini an efase.";
     });
 
+    autoModeBtn.addEventListener("click", () => {
+      autoBotEnabled = !autoBotEnabled;
+      autoModeBtn.textContent = autoBotEnabled ? "Oto-Bot: ON 🟢" : "Oto-Bot: OFF";
+      autoModeBtn.classList.toggle("active", autoBotEnabled);
+      if (autoBotEnabled) {
+        aiResultBox.textContent = "Oto-Bot aktive! Li pral bay siyal sèlman lè pa gen trade ki poko fini.";
+      }
+    });
+
     function setWsPill(text, cls = "") {
       wsPill.textContent = text;
       wsPill.className = `pill ${cls}`.trim();
@@ -540,52 +725,188 @@
       return expSelect.value === "auto" ? tf : Number(expSelect.value || tf);
     }
 
-    function updateClockAndExp() {
-      const now = new Date();
-      clockPill.textContent = now.toLocaleTimeString();
-
+    function getNextExpirationEpoch() {
       const expSec = getExpirationSec();
-      const nowEpoch = Math.floor(now.getTime() / 1000);
-      const nextExp = (Math.floor(nowEpoch / expSec) + 1) * expSec;
-      const rem = Math.max(0, nextExp - nowEpoch);
-      const expDate = new Date(nextExp * 1000);
-      const dateShort = expDate.toLocaleDateString(undefined, { month: "short", day: "2-digit" });
-
-      expClock.textContent = expDate.toLocaleTimeString();
-      expSub.textContent = `${dateShort} • ${rem}s`;
+      const nowEpoch = Math.floor(Date.now() / 1000);
+      return (Math.floor(nowEpoch / expSec) + 1) * expSec;
     }
 
-    function savePair(pair) {
-      const clean = (pair || "").trim();
+    function isTradeInProgress() {
+      const nowEpoch = Math.floor(Date.now() / 1000);
+      return Boolean(activeTrade && nowEpoch < activeTrade.expEpoch);
+    }
+
+    // --- RALE TOUT PÈ OTC YO OTOMATIKMAN APATI WEBSOCKET LA ---
+    function registerOtcPair(rawName) {
+      if (!rawName || typeof rawName !== "string") return;
+      const clean = rawName.trim();
       if (!clean) return;
-      savedPairs = [clean, ...savedPairs.filter(p => p !== clean)].slice(0, 12);
-      localStorage.setItem("radar_pairs_v1", JSON.stringify(savedPairs));
-
-      if (![...pairsDatalist.options].some(o => o.value === clean)) {
-        const opt = document.createElement("option");
-        opt.value = clean;
-        pairsDatalist.appendChild(opt);
+      if (clean.toLowerCase().includes("otc") || clean.includes("_") || clean.includes("/")) {
+        const beforeSize = discoveredOtcPairs.size;
+        discoveredOtcPairs.add(clean);
+        if (discoveredOtcPairs.size !== beforeSize) {
+          renderDiscoveredPairs();
+        }
       }
-      renderSavedPairs(clean);
     }
 
-    function renderSavedPairs(active) {
-      savedPairChips.innerHTML = "";
-      savedPairs.forEach((p) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = `chip ${p === active ? "active" : ""}`;
-        b.dataset.pair = p;
-        b.textContent = `★ ${p}`;
-        savedPairChips.appendChild(b);
-      });
+    function harvestPairsFromPayload(obj) {
+      if (!obj || typeof obj !== "object") return;
+      if (typeof obj.asset === "string") registerOtcPair(obj.asset);
+      if (typeof obj.pair === "string") registerOtcPair(obj.pair);
+      if (typeof obj.symbol === "string") registerOtcPair(obj.symbol);
+
+      const listKeys = ["assets", "otc_assets", "pairs", "markets", "symbols"];
+      for (const k of listKeys) {
+        if (Array.isArray(obj[k])) {
+          obj[k].forEach(item => {
+            if (typeof item === "string") registerOtcPair(item);
+            else if (item && typeof item === "object") {
+              registerOtcPair(item.asset || item.pair || item.symbol || item.name || "");
+            }
+          });
+        }
+      }
+
+      if (obj.data && typeof obj.data === "object") {
+        harvestPairsFromPayload(obj.data);
+      }
     }
 
-    function syncChips(active) {
-      document.querySelectorAll("#pairChips .chip").forEach((b) => {
-        b.classList.toggle("active", b.dataset.pair === active);
-      });
-      renderSavedPairs(active);
+    function renderDiscoveredPairs() {
+      const active = (pairInput.value || "").trim();
+      const sorted = Array.from(discoveredOtcPairs).sort((a, b) => a.localeCompare(b));
+
+      otcCountBadge.textContent = `${sorted.length} OTC rale`;
+      pairsDatalist.innerHTML = sorted.map(p => `<option value="${p}"></option>`).join("");
+
+      wsPairChips.innerHTML = sorted.map(p => `
+        <button class="chip ${p === active ? "active" : ""}" type="button" data-pair="${p}">${p}</button>
+      `).join("");
+    }
+
+    // --- KALKIL ENDIKATÈ TEKNIK ---
+    function calcEMA(values, period) {
+      const k = 2 / (period + 1);
+      const ema = [values[0]];
+      for (let i = 1; i < values.length; i++) {
+        ema.push(values[i] * k + ema[i - 1] * (1 - k));
+      }
+      return ema;
+    }
+
+    function calcRSI(closes, period = 14) {
+      if (closes.length <= period) return closes.map(() => 50);
+      const rsi = new Array(closes.length).fill(50);
+      let gains = 0, losses = 0;
+
+      for (let i = 1; i <= period; i++) {
+        const diff = closes[i] - closes[i - 1];
+        if (diff >= 0) gains += diff;
+        else losses -= diff;
+      }
+
+      let avgGain = gains / period;
+      let avgLoss = losses / period;
+      rsi[period] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
+
+      for (let i = period + 1; i < closes.length; i++) {
+        const diff = closes[i] - closes[i - 1];
+        const gain = diff > 0 ? diff : 0;
+        const loss = diff < 0 ? -diff : 0;
+        avgGain = (avgGain * (period - 1) + gain) / period;
+        avgLoss = (avgLoss * (period - 1) + loss) / period;
+        rsi[i] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
+      }
+      return rsi;
+    }
+
+    function calcPSAR(candles, step = 0.02, maxStep = 0.2) {
+      if (candles.length < 2) return candles.map(c => ({ value: c.low, bull: true }));
+      const psar = [];
+      let bull = candles[1].close >= candles[0].close;
+      let af = step;
+      let ep = bull ? candles[0].high : candles[0].low;
+      let sar = bull ? candles[0].low : candles[0].high;
+
+      psar.push({ value: sar, bull });
+
+      for (let i = 1; i < candles.length; i++) {
+        const prev = candles[i - 1];
+        const curr = candles[i];
+        sar = sar + af * (ep - sar);
+
+        if (bull) {
+          if (curr.low < sar) {
+            bull = false;
+            sar = ep;
+            ep = curr.low;
+            af = step;
+          } else {
+            if (curr.high > ep) {
+              ep = curr.high;
+              af = Math.min(af + step, maxStep);
+            }
+            sar = Math.min(sar, prev.low, curr.low);
+          }
+        } else {
+          if (curr.high > sar) {
+            bull = true;
+            sar = ep;
+            ep = curr.high;
+            af = step;
+          } else {
+            if (curr.low < ep) {
+              ep = curr.low;
+              af = Math.min(af + step, maxStep);
+            }
+            sar = Math.max(sar, prev.high, curr.high);
+          }
+        }
+        psar.push({ value: sar, bull });
+      }
+      return psar;
+    }
+
+    function computeIndicators(candles) {
+      if (!candles || candles.length < 15) return null;
+      const closes = candles.map(c => c.close);
+      const ema9 = calcEMA(closes, 9);
+      const ema21 = calcEMA(closes, 21);
+      const rsi = calcRSI(closes, 14);
+      const psar = calcPSAR(candles);
+
+      const i = candles.length - 1;
+      const p = i - 1;
+
+      const lastRsi = rsi[i];
+      const lastEma9 = ema9[i];
+      const lastEma21 = ema21[i];
+      const lastPsar = psar[i];
+      const lastClose = closes[i];
+
+      let techSignal = "ATTENDRE";
+      const emaBull = lastEma9 > lastEma21;
+      const emaBear = lastEma9 < lastEma21;
+      const crossUp = ema9[p] <= ema21[p] && lastEma9 > lastEma21;
+      const crossDown = ema9[p] >= ema21[p] && lastEma9 < lastEma21;
+
+      if ((crossUp || (emaBull && lastClose > lastEma9)) && lastPsar.bull && lastRsi > 45 && lastRsi < 70) {
+        techSignal = "BUY";
+      } else if ((crossDown || (emaBear && lastClose < lastEma9)) && !lastPsar.bull && lastRsi < 55 && lastRsi > 30) {
+        techSignal = "SELL";
+      }
+
+      rsiStat.textContent = lastRsi.toFixed(1);
+      rsiStat.style.color = lastRsi > 70 ? "#ef4444" : lastRsi < 30 ? "#22c55e" : "#f8fafc";
+
+      emaStat.textContent = emaBull ? "HAUSSIER ▲" : "BAISSIER ▼";
+      emaStat.style.color = emaBull ? "#22c55e" : "#ef4444";
+
+      psarStat.textContent = lastPsar.bull ? "ANBA (BUY)" : "ANLÈ (SELL)";
+      psarStat.style.color = lastPsar.bull ? "#22c55e" : "#ef4444";
+
+      return { ema9, ema21, rsi, psar, lastRsi, lastEma9, lastEma21, lastPsar, techSignal };
     }
 
     function parseCandle(item) {
@@ -622,24 +943,54 @@
       return null;
     }
 
-    function drawCandles(candles) {
+    // --- GRAFIK LIVE AK REQUESTANIMATIONFRAME ---
+    function getLiveCandlesSnapshot() {
+      if (!parsedCandles.length) return [];
+      const copy = parsedCandles.map(c => ({ ...c }));
+      if (Number.isFinite(displayPrice)) {
+        const last = copy[copy.length - 1];
+        last.close = displayPrice;
+        last.high = Math.max(last.high, displayPrice);
+        last.low = Math.min(last.low, displayPrice);
+      }
+      return copy;
+    }
+
+    function renderLiveChart() {
+      if (Number.isFinite(livePrice)) {
+        if (!Number.isFinite(displayPrice)) displayPrice = livePrice;
+        displayPrice += (livePrice - displayPrice) * 0.25;
+      }
+
+      const candlesNow = getLiveCandlesSnapshot();
+      const indicatorsNow = candlesNow.length >= 15 ? computeIndicators(candlesNow) : latestIndicators;
+
       const w = chartCanvas.width;
       const h = chartCanvas.height;
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "#080c16";
       ctx.fillRect(0, 0, w, h);
 
-      if (!candles || candles.length < 2) {
+      if (!candlesNow || candlesNow.length < 2) {
         ctx.fillStyle = "#94a3b8";
         ctx.font = "13px sans-serif";
-        ctx.fillText("Pa gen bouji reyèl ankò pou pè/timeframe sa a.", 18, 36);
+        ctx.fillText("Ap tann flux bouji live sou WebSocket la...", 18, 36);
+        requestAnimationFrame(renderLiveChart);
         return;
       }
 
-      const slice = candles.slice(-50);
-      const minP = Math.min(...slice.map(c => c.low));
-      const maxP = Math.max(...slice.map(c => c.high));
-      const padT = 18, padB = 20, padL = 12, padR = 72;
+      const count = 50;
+      const startIdx = Math.max(0, candlesNow.length - count);
+      const slice = candlesNow.slice(startIdx);
+
+      const allVals = slice.flatMap(c => [c.low, c.high]);
+      if (indicatorsNow) {
+        allVals.push(...indicatorsNow.psar.slice(startIdx).map(p => p.value));
+      }
+
+      const minP = Math.min(...allVals);
+      const maxP = Math.max(...allVals);
+      const padT = 18, padB = 20, padL = 12, padR = 74;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
       const span = maxP - minP || 1e-6;
@@ -680,45 +1031,215 @@
         const height = Math.max(2, Math.abs(toY(c.close) - toY(c.open)));
         ctx.fillRect(cx - bw / 2, top, bw, height);
       });
+
+      if (indicatorsNow) {
+        const drawLine = (arr, color) => {
+          const sub = arr.slice(startIdx);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          sub.forEach((val, idx) => {
+            const cx = padL + idx * step + step / 2;
+            const cy = toY(val);
+            if (idx === 0) ctx.moveTo(cx, cy);
+            else ctx.lineTo(cx, cy);
+          });
+          ctx.stroke();
+        };
+
+        drawLine(indicatorsNow.ema9, "#38bdf8");
+        drawLine(indicatorsNow.ema21, "#f59e0b");
+
+        const psarSub = indicatorsNow.psar.slice(startIdx);
+        psarSub.forEach((pt, idx) => {
+          const cx = padL + idx * step + step / 2;
+          const cy = toY(pt.value);
+          ctx.fillStyle = "#a855f7";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // Liy pri live orizontal
+      const lastPrice = slice[slice.length - 1].close;
+      const yLast = toY(lastPrice);
+      const isBullLast = slice[slice.length - 1].close >= slice[slice.length - 1].open;
+      const liveCol = isBullLast ? "#22c55e" : "#ef4444";
+
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = liveCol;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, yLast);
+      ctx.lineTo(w - padR, yLast);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = liveCol;
+      ctx.fillRect(w - padR + 2, yLast - 8, padR - 4, 16);
+      ctx.fillStyle = "#05070d";
+      ctx.font = "bold 10px monospace";
+      ctx.fillText(lastPrice.toFixed(5), w - padR + 5, yLast + 3);
+
+      requestAnimationFrame(renderLiveChart);
     }
 
-    function applySignalBadge(sig, reason = "") {
+    function addHistoryEntry(pair, tf, sig, source, expLabel) {
+      const timeStr = new Date().toLocaleTimeString();
+      signalHistory.unshift({ time: timeStr, pair, tf, sig, source, expLabel });
+      signalHistory = signalHistory.slice(0, 12);
+
+      historyList.innerHTML = signalHistory.map(item => `
+        <div class="hist-item">
+          <span><strong>${item.pair}</strong> (${item.tf}s • Exp ${item.expLabel}) • <small style="color:var(--muted)">${item.time} • ${item.source}</small></span>
+          <span class="hist-tag ${item.sig}">${item.sig}</span>
+        </div>
+      `).join("");
+    }
+
+    function applySignalBadge(sig, reason = "", pair = "", tf = 60, source = "AI", expEpoch = 0) {
       const upper = (sig || "ATTENDRE").toUpperCase();
       signalBanner.className = "signal-top wait";
-      if (upper.includes("BUY") || upper.includes("CALL") || upper.includes("HIGHER")) {
+      let cleanSig = "ATTENDRE";
+
+      if (upper.includes("BUY") || upper.includes("CALL")) {
         signalBanner.className = "signal-top buy";
-        signalText.textContent = "BUY";
-      } else if (upper.includes("SELL") || upper.includes("PUT") || upper.includes("LOWER")) {
+        signalText.textContent = "BUY (CALL)";
+        cleanSig = "BUY";
+        playSignalSound("BUY");
+      } else if (upper.includes("SELL") || upper.includes("PUT")) {
         signalBanner.className = "signal-top sell";
-        signalText.textContent = "SELL";
+        signalText.textContent = "SELL (PUT)";
+        cleanSig = "SELL";
+        playSignalSound("SELL");
       } else {
         signalText.textContent = "ATTENDRE";
       }
+
       if (reason) signalDesc.textContent = reason;
+
+      // Bloke nouvo siyal jiskaske expiration trade la fini
+      if ((cleanSig === "BUY" || cleanSig === "SELL") && expEpoch > Math.floor(Date.now() / 1000)) {
+        const expDate = new Date(expEpoch * 1000);
+        const expLabel = expDate.toLocaleTimeString();
+        activeTrade = {
+          direction: cleanSig,
+          pair,
+          expEpoch,
+          startPrice: livePrice
+        };
+        lastSignalExpEpoch = expEpoch;
+        addHistoryEntry(pair, tf, cleanSig, source, expLabel);
+      }
     }
 
-    async function analyzeWithGemini() {
+    function updateClockAndExp() {
+      const now = new Date();
+      clockPill.textContent = now.toLocaleTimeString();
+
+      const nowEpoch = Math.floor(now.getTime() / 1000);
+      const tf = Number(tfSelect.value || 60);
+      const expSec = getExpirationSec();
+
+      // Si gen yon trade aktif, montre expiration trade sa a jiskaske l fini
+      let targetExpEpoch = getNextExpirationEpoch();
+      if (activeTrade) {
+        if (nowEpoch < activeTrade.expEpoch) {
+          targetExpEpoch = activeTrade.expEpoch;
+          tradeLockStat.textContent = `AN KOU (${Math.max(0, activeTrade.expEpoch - nowEpoch)}s)`;
+          tradeLockStat.style.color = "#f59e0b";
+          analyzeBtn.disabled = true;
+          analyzeBtn.textContent = `Tann expiration trade (${Math.max(0, activeTrade.expEpoch - nowEpoch)}s)...`;
+        } else {
+          // Trade la fini! Debloke bot la
+          const finishedTrade = activeTrade;
+          activeTrade = null;
+          tradeLockStat.textContent = "LIB ✓";
+          tradeLockStat.style.color = "#22c55e";
+          analyzeBtn.disabled = isAnalyzing;
+          analyzeBtn.textContent = "Analize Kounye a (AI + Endikatè)";
+
+          const endP = livePrice ?? finishedTrade.startPrice;
+          let outcomeText = "Trade fini.";
+          if (Number.isFinite(finishedTrade.startPrice) && Number.isFinite(endP)) {
+            const won = finishedTrade.direction === "BUY" ? endP > finishedTrade.startPrice : endP < finishedTrade.startPrice;
+            outcomeText = won ? `Trade ${finishedTrade.direction} sou ${finishedTrade.pair} fini — Potansyèl WIN ✓` : `Trade ${finishedTrade.direction} sou ${finishedTrade.pair} fini — Ou ka chèche pwochen siyal.`;
+          }
+          signalBanner.className = "signal-top wait";
+          signalText.textContent = "ATTENDRE";
+          signalDesc.textContent = `${outcomeText} Kounye a ou lib pou pwochen siyal la.`;
+        }
+      } else {
+        tradeLockStat.textContent = "LIB ✓";
+        tradeLockStat.style.color = "#22c55e";
+        analyzeBtn.disabled = isAnalyzing;
+        analyzeBtn.textContent = "Analize Kounye a (AI + Endikatè)";
+      }
+
+      const rem = Math.max(0, targetExpEpoch - nowEpoch);
+      const expDate = new Date(targetExpEpoch * 1000);
+      const dateShort = expDate.toLocaleDateString(undefined, { month: "short", day: "2-digit" });
+
+      expClock.textContent = expDate.toLocaleTimeString();
+      expSub.textContent = `${dateShort} • ${rem}s`;
+
+      // Oto-Bot deklanche sèlman lè pa gen trade an kou epi expiration sa a poko resevwa siyal
+      const secIntoCandle = nowEpoch % tf;
+      if (
+        autoBotEnabled &&
+        !activeTrade &&
+        secIntoCandle <= 4 &&
+        targetExpEpoch !== lastSignalExpEpoch &&
+        parsedCandles.length >= 15
+      ) {
+        runBotCycle(true);
+      }
+    }
+
+    async function runBotCycle(isAuto = false) {
+      if (isAnalyzing) return;
+
+      if (isTradeInProgress()) {
+        const rem = Math.max(0, activeTrade.expEpoch - Math.floor(Date.now() / 1000));
+        aiResultBox.textContent = `Gen yon trade ${activeTrade.direction} ki poko fini (${rem}s ki rete). Tann li fini anvan w pran lòt siyal.`;
+        return;
+      }
+
       const apiKey = getActiveGeminiKey();
       const pair = (pairInput.value || "").trim() || "EURUSD_otc";
       const tf = Number(tfSelect.value || 60);
       const expSec = getExpirationSec();
+      const expEpoch = getNextExpirationEpoch();
+
+      const liveSlice = getLiveCandlesSnapshot();
+      const ind = liveSlice.length >= 15 ? computeIndicators(liveSlice) : latestIndicators;
+
+      if (!liveSlice || liveSlice.length < 15) {
+        if (!isAuto) aiResultBox.textContent = "Pa gen ase bouji reyèl (omwen 15) pou analize.";
+        return;
+      }
+
+      if (isAuto && ind && ind.techSignal === "ATTENDRE") {
+        signalDesc.textContent = `Oto-Bot: Mache plat (RSI: ${ind.lastRsi.toFixed(1)}). Ap tann konfliyans...`;
+        return;
+      }
 
       if (!apiKey) {
-        aiResultBox.textContent = "Tanpri mete kle API Gemini w nan chan ki anlè a anvan w analize.";
-        geminiKeyInput.focus();
+        if (ind) {
+          const msg = `Siyal Teknik Lokal: ${ind.techSignal} | RSI: ${ind.lastRsi.toFixed(1)} | EMA9/21: ${ind.lastEma9 > ind.lastEma21 ? "Bull" : "Bear"}`;
+          aiResultBox.textContent = msg + "\n(Ajoute kle Gemini w pou konfimasyon AI anplis).";
+          applySignalBadge(ind.techSignal, msg, pair, tf, "Teknik", expEpoch);
+        }
         return;
       }
 
-      if (parsedCandles.length < 5) {
-        aiResultBox.textContent = "Pa gen ase bouji reyèl ki rive sou WebSocket la pou analize.";
-        return;
-      }
-
+      isAnalyzing = true;
       analyzeBtn.disabled = true;
-      analyzeBtn.textContent = "Gemini ap analize mache a...";
-      aiResultBox.textContent = `Ap voye ${Math.min(parsedCandles.length, 30)} dènye bouji ${pair} (${tf}s, exp ${expSec}s) bay ${GEMINI_MODEL}...`;
+      analyzeBtn.textContent = "Gemini ap valide siyal la...";
 
-      const recent = parsedCandles.slice(-30).map((c, idx) => ({
+      const recent = liveSlice.slice(-20).map((c, idx) => ({
         i: idx + 1,
         o: c.open,
         h: c.high,
@@ -726,15 +1247,24 @@
         cl: c.close
       }));
 
+      const indSummary = ind ? {
+        RSI_14: Number(ind.lastRsi.toFixed(2)),
+        EMA_9: Number(ind.lastEma9.toFixed(5)),
+        EMA_21: Number(ind.lastEma21.toFixed(5)),
+        PSAR_Direction: ind.lastPsar.bull ? "BULLISH (anba pri)" : "BEARISH (anlè pri)",
+        Pre_Siyal_Teknik: ind.techSignal
+      } : {};
+
       const prompt = [
-        "Ou se yon analis teknik trading bousye/OTC.",
-        "Analize SÈLMAN done bouji reyèl sa yo ki bay anba a (pa envante anyen).",
+        "Ou se yon bot analis opsyon binè/OTC ki trè strik.",
+        "Analize dènye bouji yo AK endikatè teknik yo anba a. Si mache a plat oswa twò riske, di ATTENDRE.",
         `Pè: ${pair} | Timeframe: ${tf}s | Expiration: ${expSec}s`,
-        `Bouji yo: ${JSON.stringify(recent)}`,
-        "Reponn an Kreyòl Ayisyen klè epi kout nan fòma sa a:",
+        `Endikatè Teknik: ${JSON.stringify(indSummary)}`,
+        `20 Dènye Bouji: ${JSON.stringify(recent)}`,
+        "Reponn an Kreyòl Ayisyen nan fòma egzak sa a sèlman:",
         "SIYAL: BUY oswa SELL oswa ATTENDRE",
         "KONFYANS: XX%",
-        "REzon: 1-2 fraz kout sou pri, mèch/kò bouji ak tandans."
+        "REZON: 1 fraz kout ki eksplike poukisa."
       ].join("\n");
 
       try {
@@ -750,20 +1280,18 @@
         );
 
         const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data?.error?.message || `HTTP ${res.status}`);
-        }
+        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
 
         const textOut = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "Pa gen tèks retounen.";
         aiResultBox.textContent = textOut;
 
         const firstLine = textOut.split("\n")[0] || "";
-        applySignalBadge(firstLine, textOut.replace(/\n+/g, " • "));
+        applySignalBadge(firstLine, textOut.replace(/\n+/g, " • "), pair, tf, isAuto ? "Oto-AI" : "AI", expEpoch);
       } catch (err) {
         aiResultBox.textContent = `Erè Gemini: ${err.message}`;
       } finally {
-        analyzeBtn.disabled = false;
-        analyzeBtn.textContent = "Analize Mache (Gemini 3.1 Flash Lite)";
+        isAnalyzing = false;
+        updateClockAndExp();
       }
     }
 
@@ -774,8 +1302,8 @@
 
       pairInput.value = pair;
       activePairStat.textContent = pair;
-      savePair(pair);
-      syncChips(pair);
+      registerOtcPair(pair);
+      renderDiscoveredPairs();
       updateClockAndExp();
 
       if (!socket || socket.readyState !== WebSocket.OPEN) return;
@@ -795,9 +1323,11 @@
 
       socket.onopen = () => {
         setWsPill("Konekte", "ok");
+        // Mande lis pè OTC yo si sèvè a sipòte li + mande bouji pè aktif la
+        socket.send(JSON.stringify({ action: "get_assets" }));
         sendMarketRequest();
         clearInterval(livePollTimer);
-        livePollTimer = setInterval(sendMarketRequest, 5000);
+        livePollTimer = setInterval(sendMarketRequest, 2000);
       };
 
       socket.onmessage = (ev) => {
@@ -811,14 +1341,23 @@
 
         if (msg.type === "ping") return;
 
+        harvestPairsFromPayload(msg);
+
+        // Si gen tick pri live sèlman
+        const tickVal = Number(msg.price ?? msg.last ?? msg.close);
+        if (!Number.isNaN(tickVal) && tickVal > 0 && (!msg.asset || msg.asset === (pairInput.value || "").trim())) {
+          livePrice = tickVal;
+          priceStat.textContent = livePrice.toFixed(5);
+          liveTickLabel.textContent = `● LIVE ${livePrice.toFixed(5)}`;
+        }
+
         if (msg.type === "candles") {
           setWsPill("Konekte", "ok");
           if (msg.asset) {
             activePairStat.textContent = msg.asset;
-            savePair(msg.asset);
+            registerOtcPair(msg.asset);
           }
           if (msg.balance !== null && msg.balance !== undefined) {
-            latestBalance = msg.balance;
             balanceStat.textContent = msg.balance;
           }
 
@@ -828,12 +1367,15 @@
 
           if (parsedCandles.length > 0) {
             const lastC = parsedCandles[parsedCandles.length - 1];
+            livePrice = lastC.close;
+            if (!Number.isFinite(displayPrice)) displayPrice = lastC.close;
             priceStat.textContent = lastC.close.toFixed(5);
+            liveTickLabel.textContent = `● LIVE ${lastC.close.toFixed(5)}`;
           } else {
             priceStat.textContent = "—";
           }
 
-          drawCandles(parsedCandles);
+          latestIndicators = computeIndicators(parsedCandles);
         }
 
         if (msg.type === "error") {
@@ -854,36 +1396,47 @@
       };
     }
 
-    analyzeBtn.addEventListener("click", analyzeWithGemini);
+    analyzeBtn.addEventListener("click", () => runBotCycle(false));
 
-    pairChips.addEventListener("click", (e) => {
+    wsPairChips.addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
       pairInput.value = btn.dataset.pair;
+      parsedCandles = [];
+      livePrice = null;
+      displayPrice = null;
       sendMarketRequest();
     });
 
-    savedPairChips.addEventListener("click", (e) => {
-      const btn = e.target.closest(".chip");
-      if (!btn) return;
-      pairInput.value = btn.dataset.pair;
+    pairInput.addEventListener("change", () => {
+      parsedCandles = [];
+      livePrice = null;
+      displayPrice = null;
       sendMarketRequest();
     });
 
     pairInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
+        parsedCandles = [];
+        livePrice = null;
+        displayPrice = null;
         sendMarketRequest();
       }
     });
 
-    tfSelect.addEventListener("change", sendMarketRequest);
+    tfSelect.addEventListener("change", () => {
+      parsedCandles = [];
+      sendMarketRequest();
+    });
+
     expSelect.addEventListener("change", updateClockAndExp);
 
-    renderSavedPairs(pairInput.value);
+    renderDiscoveredPairs();
     updateClockAndExp();
     setInterval(updateClockAndExp, 1000);
     connectSocket();
+    requestAnimationFrame(renderLiveChart);
   </script>
 </body>
 </html>
